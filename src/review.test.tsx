@@ -75,3 +75,8 @@ it('l’intro dit juste « Apprenti ingénieur logiciel. »', () => {
   const { container } = render(<App />);
   expect(container.querySelector('.hero-tagline')).toHaveTextContent(/^Apprenti ingénieur logiciel\.$/);
 });
+
+it('le parcours BPCE se raconte comme une histoire', () => {
+  render(<App />);
+  expect(screen.getByText(/^D’abord stagiaire en avril 2024/)).toBeInTheDocument();
+});
