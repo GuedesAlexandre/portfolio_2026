@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Loader } from './loader/Loader';
-import { prefersReducedMotion } from './story/capabilities';
 import { Contact } from './sections/Contact';
 import { Hero } from './sections/Hero';
 import { Journey } from './sections/Journey';
@@ -18,9 +17,6 @@ function scrollToHash() {
 export default function App() {
   const manifesto = useRef<HTMLElement>(null);
   const projects = useRef<HTMLElement>(null);
-  // Le premier rendu est le même qu'au build (page à plat) pour que l'hydratation colle ; on ajuste avant l'affichage.
-  const [still, setStill] = useState(true);
-  useLayoutEffect(() => { setStill(prefersReducedMotion()); }, []);
   const [loading, setLoading] = useState(true);
   const endLoading = useCallback(() => setLoading(false), []);
   useEffect(() => {
@@ -29,7 +25,7 @@ export default function App() {
   }, []);
   const ready = useMemo(() => (typeof document === 'undefined' ? undefined : document.fonts?.ready) ?? Promise.resolve(), []);
   return (
-    <div className={`site${still ? ' is-still' : ''}`}>
+    <div className="site">
       {/* Le loader se retire seul après son fondu ; `loading` ne sert qu'à révéler le titre. */}
       <Loader whenReady={ready} onDone={endLoading} />
       <header className="nav">

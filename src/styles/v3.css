@@ -37,11 +37,17 @@ main, .contact { position: relative; z-index: 1; }
 
 /* ---------- Manifeste ---------- */
 /* La course collée est longue : même une molette lisse ou un trackpad laisse le temps de lire. */
-.manifesto { position: relative; min-height: calc(100vh + min(170vh, 1500px)); }
-.manifesto-sticky { position: sticky; top: 0; height: 100vh; display: grid; place-items: center; padding: 0 var(--gutter); text-align: center; }
+.manifesto { position: relative; display: grid; place-items: center; padding: 22vh var(--gutter); text-align: center; }
 .manifesto-text { margin: 0 auto; max-width: 26ch; font: 400 clamp(36px, 4.6vw, 76px) / 1.08 var(--serif); letter-spacing: -0.01em; position: relative; z-index: 7; text-wrap: balance; }
-.manifesto-text span { color: #d8d2c7; transition: color 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
-.manifesto-text span.is-lit { color: var(--ink); }
+/* le trait rouge souligne ce qui compte, puis barre ce qu'on refuse (une seule fois, à l'arrivée) ; suit le texte même coupé en deux lignes */
+.manifesto-keep, .manifesto-strike {
+  background: linear-gradient(var(--accent), var(--accent)) no-repeat; background-size: 0% max(2px, 0.06em);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.manifesto-keep { background-position: left 92%; }
+.manifesto-strike { background-position: left 58%; transition: background-size 0.7s cubic-bezier(0.65, 0, 0.35, 1) 0.55s, color 0.4s 0.9s; }
+.manifesto-text.is-drawn .manifesto-keep, .manifesto-text.is-drawn .manifesto-strike { background-size: 100% max(2px, 0.06em); }
+.manifesto-text.is-drawn .manifesto-strike { color: var(--dim); }
 
 /* ---------- Titres de section ---------- */
 .section-title {
@@ -147,17 +153,11 @@ main, .contact { position: relative; z-index: 1; }
 .contact-foot { margin: 0; font-size: 13px; color: var(--dim); }
 
 /* ---------- Écrans bas, sans 3D, mobile ---------- */
-.is-still .manifesto { min-height: 0; }
-.is-still .manifesto-sticky { position: static; height: auto; min-height: 0; padding-block: 14vh 4vh; }
 @media (max-height: 600px) {
-  .manifesto { min-height: 0; }
-  .manifesto-sticky { position: static; height: auto; min-height: 0; padding-block: 12vh 4vh; }
 }
 
 /* En portrait : la scène au-dessus, le texte en dessous, jamais l'un sur l'autre. */
 @media (max-width: 900px), (orientation: portrait) {
-  .manifesto { min-height: 0; }
-  .manifesto-sticky { position: static; height: auto; padding-block: 18vh; }
   .project, .project.is-flipped { min-height: 0; grid-template-columns: 1fr; grid-template-areas: 'scene' 'text'; }
   .project-painting { height: min(62vh, 560px); min-height: 320px; }
   .project-text, .project.is-flipped .project-text { padding: 4vh var(--gutter) 12vh; }
@@ -182,7 +182,7 @@ main, .contact { position: relative; z-index: 1; }
 .hero-title, .hero-tagline, .hero-down, .hero-role, .manifesto-text { text-shadow: 0 0 28px rgb(var(--bg-rgb) / 0.95), 0 0 8px rgb(var(--bg-rgb) / 0.9); }
 
 @media (prefers-reduced-motion: reduce) {
-  .timeline::after, .timeline-dot, .contact-line, .contact-line::after { transition: none; }
+  .timeline::after, .timeline-dot, .contact-line, .contact-line::after, .manifesto-keep, .manifesto-strike { transition: none; }
   }
 
 /* ---------- Entrée : un trait rouge suit la grille et construit le nom ---------- */

@@ -21,7 +21,7 @@ it('le HTML prérendu contient le contenu indexable', () => {
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-it('s’hydrate sans écart avec le rendu du build, puis s’anime dans le navigateur', async () => {
+it('s’hydrate sans écart avec le rendu du build, dans le navigateur', async () => {
   const root = document.createElement('div');
   root.innerHTML = buildHtml();
   document.body.append(root);
@@ -30,5 +30,4 @@ it('s’hydrate sans écart avec le rendu du build, puis s’anime dans le navig
   await act(async () => { hydrateRoot(root, <StrictMode><App /></StrictMode>, { onRecoverableError: (e) => errors.push(e) }); });
   spy.mockRestore();
   expect(errors).toEqual([]);
-  expect(root.querySelector('.site')).not.toHaveClass('is-still');
 });

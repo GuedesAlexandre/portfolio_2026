@@ -6,7 +6,6 @@ import tokensCss from './styles/tokens.css?raw';
 import mainSrc from './main.tsx?raw';
 import { Component } from 'react';
 import App from './App';
-import * as caps from './story/capabilities';
 import { MANIFESTO } from './story/about';
 import { SafeBoundary } from './SafeBoundary';
 
@@ -21,20 +20,15 @@ it('scrolle jusqu’à la section demandée par le lien (#kelp)', () => {
   expect((spy.mock.contexts[0] as Element).id).toBe('kelp');
 });
 
-it('pose la page à plat quand le mouvement est réduit', () => {
-  vi.spyOn(caps, 'prefersReducedMotion').mockReturnValue(true);
-  const { container } = render(<App />);
-  expect(container.querySelector('.site.is-still')).not.toBeNull();
-});
-
 it('remplace le nuage de particules par la grille vivante', () => {
   const { container } = render(<App />);
   expect(container.querySelector('canvas.hero-grid')).not.toBeNull();
 });
 
-it('lit le manifeste aux lecteurs d’écran', () => {
-  render(<App />);
-  expect(screen.getByText(MANIFESTO)).toHaveClass('sr-only');
+it('lit le manifeste d’un seul tenant, sans section collée à l’écran', () => {
+  const { container } = render(<App />);
+  expect(container.querySelector('.manifesto-text')).toHaveTextContent(MANIFESTO);
+  expect(container.querySelector('.manifesto-sticky')).toBeNull();
 });
 
 it('ne casse pas la page si la 3D plante', () => {
