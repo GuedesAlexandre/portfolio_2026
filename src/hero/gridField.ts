@@ -1,49 +1,34 @@
-/** La grille vivante de l'intro : autour du pointeur, les intersections du papier se soulèvent et se relient. */
+/** La grille vivante de l'intro : des traits rouges se baladent seuls le long des lignes du papier. */
 export type Pt = [number, number];
+type Dir = [number, number];
+export type Walker = { at: Pt; dir: Dir };
+export type Bounds = { w: number; h: number };
 
 /** Pas de la grille CSS du body (tokens). */
 export const GRID = 72;
+/** Chance de tourner à chaque intersection. */
+const TURN = 0.3;
 
-/** Soulèvement d'une intersection, de 1 sous le pointeur à 0 au bord du rayon (courbe douce). */
-export function liftAt(node: Pt, pointer: Pt | null, radius: number): number {
-  if (!pointer) return 0;
-  const d = Math.hypot(node[0] - pointer[0], node[1] - pointer[1]) / radius;
-  if (d >= 1) return 0;
-  const k = 1 - d;
-  return k * k * (3 - 2 * k);
+const DIRS: Dir[] = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+const inside = (p: Pt, b: Bounds) => p[0] >= 0 && p[0] <= b.w && p[1] >= 0 && p[1] <= b.h;
+
+/** Un trait naît sur une intersection au hasard de l'intro, dans une direction au hasard. */
+export function spawnWalker(b: Bounds, rand: () => number): Walker {
+  const cols = Math.floor(b.w / GRID), rows = Math.floor(b.h / GRID);
+  return { at: [Math.floor(rand() * (cols + 1)) * GRID, Math.floor(rand() * (rows + 1)) * GRID], dir: DIRS[Math.floor(rand() * 4)] };
 }
 
-const rnd = (i: number) => { const s = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
-
-/**
- * Petit circuit : un chemin qui part de l'intersection la plus proche du pointeur et avance d'arête en arête
- * (toujours voisines, toujours dans le rayon), plus une branche. Déterministe pour un pointeur et une graine.
- */
-export function circuit(pointer: Pt, cell: number, radius: number, seed: number): [Pt, Pt][] {
-  const inside = (p: Pt) => Math.hypot(p[0] - pointer[0], p[1] - pointer[1]) <= radius;
-  const start: Pt = [Math.round(pointer[0] / cell) * cell, Math.round(pointer[1] / cell) * cell];
-  if (!inside(start)) return [];
-  const key = (p: Pt) => `${p[0]},${p[1]}`;
-  const dirs: Pt[] = [[cell, 0], [0, cell], [-cell, 0], [0, -cell]];
-  const segs: [Pt, Pt][] = [];
-  const used = new Set<string>([key(start)]);
-  const walk = (from: Pt, steps: number, salt: number) => {
-    let cur = from;
-    for (let s = 0; s < steps; s++) {
-      const base = Math.floor(rnd(seed * 31 + salt * 7 + s + start[0] * 0.13 + start[1] * 0.07) * 4);
-      let next: Pt | null = null;
-      for (let k = 0; k < 4 && !next; k++) {
-        const d = dirs[(base + k) % 4];
-        const p: Pt = [cur[0] + d[0], cur[1] + d[1]];
-        if (inside(p) && !used.has(key(p))) next = p;
-      }
-      if (!next) return;
-      used.add(key(next));
-      segs.push([cur, next]);
-      cur = next;
-    }
-  };
-  walk(start, 5, 1);
-  walk(start, 3, 2);
-  return segs;
+/** Une case plus loin : tout droit le plus souvent, parfois à angle droit, jamais en arrière, jamais hors de l'intro. */
+export function stepWalker(w: Walker, b: Bounds, rand: () => number): Walker {
+  const left: Dir = [w.dir[1], -w.dir[0]], right: Dir = [-w.dir[1], w.dir[0]];
+  const turn = rand() < TURN;
+  const side = rand() < 0.5 ? [left, right] : [right, left];
+  const order: Dir[] = turn ? [...side, w.dir] : [w.dir, ...side];
+  for (const d of order) {
+    const at: Pt = [w.at[0] + d[0] * GRID, w.at[1] + d[1] * GRID];
+    if (inside(at, b)) return { at, dir: d };
+  }
+  // Coin sans issue : seul cas où l'on repart en arrière.
+  const back: Dir = [-w.dir[0], -w.dir[1]];
+  return { at: [w.at[0] + back[0] * GRID, w.at[1] + back[1] * GRID], dir: back };
 }

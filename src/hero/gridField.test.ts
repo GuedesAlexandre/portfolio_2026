@@ -1,24 +1,48 @@
-import { circuit, GRID, liftAt } from './gridField';
+import { GRID, spawnWalker, stepWalker, type Walker } from './gridField';
+
+const bounds = { w: 1440, h: 900 };
+const seq = (...xs: number[]) => { let i = 0; return () => xs[i++ % xs.length]; };
 
 it('suit le pas de la grille du papier', () => { expect(GRID).toBe(72); });
 
-it('soulève les nœuds proches du pointeur seulement', () => {
-  expect(liftAt([0, 0], [0, 0], 200)).toBe(1);
-  expect(liftAt([300, 0], [0, 0], 200)).toBe(0);
-  expect(liftAt([100, 0], [0, 0], 200)).toBeGreaterThan(0);
-  expect(liftAt([0, 0], null, 200)).toBe(0);
+it('naît sur une intersection de la grille, dans l’intro', () => {
+  const w = spawnWalker(bounds, seq(0.5, 0.3, 0.7));
+  expect(w.at[0] % GRID).toBe(0);
+  expect(w.at[1] % GRID).toBe(0);
+  expect(w.at[0]).toBeGreaterThanOrEqual(0);
+  expect(w.at[0]).toBeLessThanOrEqual(bounds.w);
 });
 
-it('trace un circuit entre intersections voisines dans le rayon', () => {
-  const segs = circuit([360, 360], 72, 200, 3);
-  expect(segs.length).toBeGreaterThan(2);
-  for (const [a, b] of segs) {
-    expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBe(72);
-    for (const p of [a, b]) expect((p[0] % 72) + (p[1] % 72)).toBe(0);
-    for (const p of [a, b]) expect(Math.hypot(p[0] - 360, p[1] - 360)).toBeLessThanOrEqual(200);
+it('avance d’une case le long d’une ligne', () => {
+  const w: Walker = { at: [360, 360], dir: [1, 0] };
+  const n = stepWalker(w, bounds, seq(0.9));
+  expect(n.at).toEqual([432, 360]);
+});
+
+it('ne fait jamais demi-tour', () => {
+  let w: Walker = { at: [360, 360], dir: [1, 0] };
+  const r = seq(0.1, 0.6, 0.2, 0.9, 0.05, 0.45);
+  for (let i = 0; i < 50; i++) {
+    const n = stepWalker(w, bounds, r);
+    expect(n.dir[0] === -w.dir[0] && n.dir[1] === -w.dir[1]).toBe(false);
+    w = n;
   }
 });
 
-it('le même pointeur donne le même circuit', () => {
-  expect(circuit([400, 300], 72, 200, 3)).toEqual(circuit([400, 300], 72, 200, 3));
+it('tourne parfois, à angle droit', () => {
+  const n = stepWalker({ at: [360, 360], dir: [1, 0] }, bounds, seq(0.1, 0.2));
+  expect(n.dir[0]).toBe(0);
+  expect(Math.abs(n.dir[1])).toBe(1);
+});
+
+it('reste dans l’intro', () => {
+  let w: Walker = { at: [0, 0], dir: [-1, 0] };
+  const r = seq(0.95, 0.3, 0.7, 0.99);
+  for (let i = 0; i < 200; i++) {
+    w = stepWalker(w, bounds, r);
+    expect(w.at[0]).toBeGreaterThanOrEqual(0);
+    expect(w.at[0]).toBeLessThanOrEqual(bounds.w);
+    expect(w.at[1]).toBeGreaterThanOrEqual(0);
+    expect(w.at[1]).toBeLessThanOrEqual(bounds.h);
+  }
 });

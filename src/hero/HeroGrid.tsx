@@ -1,15 +1,18 @@
 import { useEffect, useRef } from 'react';
-import { circuit, GRID, liftAt, type Pt } from './gridField';
+import { GRID, spawnWalker, stepWalker, type Pt, type Walker } from './gridField';
 
-const RADIUS = 210;
-const FADE_MS = 600;
-const ACCENT = '#cf2a25';
-const INK = '22, 21, 19';
+const ACCENT = '207, 42, 37';
+const COUNT = 4;
+const CELL_S = 0.42; // secondes pour parcourir une case
+const TAIL = 6; // cases de traîne
+const LIFE: [number, number] = [14, 30]; // cases parcourues avant de s'éteindre
+
+type Trail = { w: Walker; path: Pt[]; t: number; steps: number; life: number; fade: number };
 
 /**
- * La grille du papier, vivante : sous le pointeur, les intersections grossissent et un petit circuit rouge
- * les relie, puis tout s'efface. Calée sur la grille CSS du body (pas de 72px, origine en haut de page).
- * Ne dessine qu'au mouvement, tant que l'intro est à l'écran ; rien en mouvement réduit.
+ * La grille du papier, vivante : quelques traits rouges se baladent seuls le long de ses lignes, à angles droits,
+ * avec une traîne qui s'efface ; chacun finit par s'éteindre et renaît ailleurs. Calée sur la grille CSS du body
+ * (pas de 72px, origine en haut de page). Tourne seulement tant que l'intro est à l'écran ; rien en mouvement réduit.
  */
 export function HeroGrid() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -18,63 +21,72 @@ export function HeroGrid() {
     const host = canvas?.parentElement;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !host || !ctx || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let pointer: Pt | null = null;
-    let lastMove = 0;
-    let raf = 0;
-    let visible = true;
+    let raf = 0, last = 0, visible = true;
     let ox = 0, oy = 0, w = 0, h = 0; // position de l'intro dans la page, et sa taille
     const dpr = Math.min(devicePixelRatio || 1, 2);
+    // Bornes en coordonnées de page, calées sur les intersections du papier.
+    const bounds = () => ({ x0: Math.ceil(ox / GRID) * GRID, y0: Math.ceil(oy / GRID) * GRID, w: Math.floor(w / GRID) * GRID, h: Math.floor(h / GRID) * GRID });
+    const born = (): Trail => {
+      const b = bounds();
+      const s = spawnWalker(b, Math.random);
+      const at: Pt = [s.at[0] + b.x0, s.at[1] + b.y0];
+      return { w: { at, dir: s.dir }, path: [at], t: Math.random(), steps: 0, life: LIFE[0] + Math.floor(Math.random() * (LIFE[1] - LIFE[0])), fade: 0 };
+    };
+    let trails: Trail[] = [];
     const resize = () => {
       const r = host.getBoundingClientRect();
       ox = r.left + scrollX; oy = r.top + scrollY; w = r.width; h = r.height;
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      trails = Array.from({ length: COUNT }, born);
+    };
+    const advance = (tr: Trail, dt: number) => {
+      tr.t += dt / CELL_S;
+      while (tr.t >= 1) {
+        tr.t -= 1;
+        const b = bounds();
+        const local: Walker = { at: [tr.w.at[0] - b.x0, tr.w.at[1] - b.y0], dir: tr.w.dir };
+        const n = stepWalker(local, b, Math.random);
+        tr.w = { at: [n.at[0] + b.x0, n.at[1] + b.y0], dir: n.dir };
+        tr.path.push(tr.w.at);
+        if (tr.path.length > TAIL + 2) tr.path.shift();
+        tr.steps++;
+      }
+      // Apparition, puis extinction en fin de vie.
+      tr.fade = Math.min(1, tr.steps / 2 + tr.t / 2, (tr.life - tr.steps) / 3);
     };
     const frame = (now: number) => {
-      raf = 0;
-      const fade = Math.max(0, 1 - (now - lastMove) / FADE_MS);
-      // On dessine en coordonnées de page : les intersections tombent sur celles du papier.
+      const dt = Math.min(0.05, (now - (last || now)) / 1000);
+      last = now;
       ctx.setTransform(dpr, 0, 0, dpr, -ox * dpr, -oy * dpr);
       ctx.clearRect(ox, oy, w, h);
-      if (!pointer || fade <= 0) return;
-      const [px, py] = pointer;
-      // Circuit : des arêtes de la grille, en rouge.
-      ctx.strokeStyle = ACCENT;
       ctx.lineWidth = 1.5;
-      ctx.globalAlpha = fade * 0.85;
-      ctx.beginPath();
-      for (const [a, b] of circuit(pointer, GRID, RADIUS, 7)) { ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); }
-      ctx.stroke();
-      // Intersections soulevées.
-      ctx.globalAlpha = 1;
-      const x0 = Math.floor((px - RADIUS) / GRID) * GRID, y0 = Math.floor((py - RADIUS) / GRID) * GRID;
-      for (let x = x0; x <= px + RADIUS; x += GRID) {
-        for (let y = y0; y <= py + RADIUS; y += GRID) {
-          const k = liftAt([x, y], pointer, RADIUS) * fade;
-          if (k <= 0) continue;
-          ctx.fillStyle = `rgba(${INK}, ${0.25 + 0.6 * k})`;
-          ctx.beginPath();
-          ctx.arc(x, y, 1 + 2.2 * k, 0, Math.PI * 2);
-          ctx.fill();
+      ctx.lineCap = 'round';
+      trails = trails.map((tr) => {
+        advance(tr, dt);
+        if (tr.steps >= tr.life) return born();
+        // Tête : entre la dernière intersection et la suivante dans la direction actuelle.
+        const p = tr.path, a = p[p.length - 1];
+        const head: Pt = [a[0] + tr.w.dir[0] * GRID * tr.t, a[1] + tr.w.dir[1] * GRID * tr.t];
+        const pts = [...p, head];
+        for (let i = 1; i < pts.length; i++) {
+          const k = i / (pts.length - 1); // 0 au bout de la traîne, 1 à la tête
+          ctx.strokeStyle = `rgba(${ACCENT}, ${(k * k * 0.85 * tr.fade).toFixed(3)})`;
+          ctx.beginPath(); ctx.moveTo(pts[i - 1][0], pts[i - 1][1]); ctx.lineTo(pts[i][0], pts[i][1]); ctx.stroke();
         }
-      }
-      raf = requestAnimationFrame(frame);
+        ctx.fillStyle = `rgba(${ACCENT}, ${tr.fade.toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(head[0], head[1], 2.2, 0, Math.PI * 2); ctx.fill();
+        return tr;
+      });
+      raf = visible ? requestAnimationFrame(frame) : 0;
     };
-    const kick = () => { if (!raf && visible) raf = requestAnimationFrame(frame); };
-    const move = (e: PointerEvent) => { pointer = [e.pageX, e.pageY]; lastMove = performance.now(); kick(); };
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (!visible) pointer = null; });
-    io.observe(host);
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !raf) { last = 0; raf = requestAnimationFrame(frame); }
+    });
     resize();
+    io.observe(host);
     addEventListener('resize', resize);
-    host.addEventListener('pointermove', move);
-    host.addEventListener('pointerdown', move);
-    return () => {
-      cancelAnimationFrame(raf);
-      io.disconnect();
-      removeEventListener('resize', resize);
-      host.removeEventListener('pointermove', move);
-      host.removeEventListener('pointerdown', move);
-    };
+    return () => { cancelAnimationFrame(raf); io.disconnect(); removeEventListener('resize', resize); };
   }, []);
   return <canvas ref={ref} className="hero-grid" aria-hidden="true" />;
 }
