@@ -49,7 +49,8 @@ export function KelpScene() {
     if (e.button !== 0) return;
     suppressClick.current = false;
     touch();
-    box.current?.setPointerCapture?.(e.pointerId);
+    // Capture sur l'alvéole elle-même : le déplacement remonte au cadre, et le clic souris arrive encore au bouton.
+    e.currentTarget.setPointerCapture?.(e.pointerId);
     const p = local(e);
     setDrag({ from: id, ...p, x0: p.x, y0: p.y });
   };

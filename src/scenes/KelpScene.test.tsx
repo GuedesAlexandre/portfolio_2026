@@ -46,3 +46,14 @@ it('hors phase de jeu, pas de cible cliquable', () => {
   expect(screen.queryByRole('button', { name: /alvéole/ })).toBeNull();
   vi.restoreAllMocks();
 });
+
+it('capture le pointeur sur l’alvéole, pour que le clic souris y arrive encore', async () => {
+  reduce();
+  stage();
+  const targets: Element[] = [];
+  Element.prototype.setPointerCapture = function (this: Element) { targets.push(this); };
+  const { fireEvent } = await import('@testing-library/react');
+  const api = screen.getByRole('button', { name: 'alvéole api' });
+  fireEvent.pointerDown(api, { button: 0, pointerId: 1 });
+  expect(targets).toEqual([api]);
+});

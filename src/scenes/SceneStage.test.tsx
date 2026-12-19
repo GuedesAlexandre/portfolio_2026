@@ -40,3 +40,16 @@ it('hors planche, une scène se comporte comme avant (vivante, sans balayage)', 
   render(<Probe />);
   expect(screen.getByRole('button')).toHaveTextContent('play repos');
 });
+
+it('au clavier, entrer dans une planche encore en croquis la rend jouable', () => {
+  reduce(false);
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ top: 2000, height: 800 } as DOMRect);
+  render(<SceneStage prompt="tire un câble" label="Kelp"><Probe /></SceneStage>);
+  const group = screen.getByRole('group', { name: 'Kelp' });
+  expect(group).toHaveAttribute('tabindex', '0');
+  act(() => group.focus());
+  expect(screen.getByRole('note')).toHaveTextContent('tire un câble');
+  // Reste focalisé (le focus ne retombe pas sur la page), mais n'est plus un arrêt de tabulation.
+  expect(group).toHaveAttribute('tabindex', '-1');
+  expect(document.activeElement).toBe(group);
+});

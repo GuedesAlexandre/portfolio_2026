@@ -29,18 +29,18 @@ export function SceneStage({ prompt, label, veil = false, children }: { prompt: 
   const [phase, setPhase] = useState<Phase>('sketch');
   const [active, setActive] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const locked = useRef<Phase>('sketch');
 
   useLayoutEffect(() => {
     const el = ref.current!;
-    const set = (next: Phase, s: number) => { sweep.current = s; el.style.setProperty('--sweep', String(s)); setPhase(next); };
+    const set = (next: Phase, s: number) => { locked.current = next; sweep.current = s; el.style.setProperty('--sweep', String(s)); setPhase(next); };
     if (reducedMotion()) { set('play', 1); return; }
     let raf = 0;
-    let current: Phase = 'sketch';
     const read = () => {
       raf = 0;
       const p = sectionProgress(el.getBoundingClientRect(), innerHeight);
-      current = lockPhase(current, phaseAt(p));
-      set(current, current === 'play' ? 1 : sweepAt(p));
+      const next = lockPhase(locked.current, phaseAt(p));
+      set(next, next === 'play' ? 1 : sweepAt(p));
     };
     const on = () => { if (!raf) raf = requestAnimationFrame(read); };
     addEventListener('scroll', on, { passive: true });
@@ -56,9 +56,19 @@ export function SceneStage({ prompt, label, veil = false, children }: { prompt: 
   }, []);
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  // Au clavier, on arrive sur la planche avant d'avoir défilé jusqu'à elle : elle devient jouable tout de suite,
+  // et la tabulation suivante entre dans ses contrôles.
+  const focusIn = () => {
+    if (locked.current === 'play') return;
+    locked.current = 'play';
+    sweep.current = 1;
+    ref.current?.style.setProperty('--sweep', '1');
+    setPhase('play');
+  };
+
   const value = useMemo(() => ({ phase, sweep, active, touch }), [phase, active, touch]);
   return (
-    <div ref={ref} className={`stage is-${phase}`} role="group" aria-label={label}>
+    <div ref={ref} className={`stage is-${phase}`} role="group" aria-label={label} tabIndex={phase === 'play' ? -1 : 0} onFocus={focusIn}>
       <RevealContext.Provider value={value}>{children}</RevealContext.Provider>
       {veil && phase !== 'play' && <div className="stage-veil" aria-hidden="true" />}
       <span className="stage-sweep" aria-hidden="true" />
