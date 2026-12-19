@@ -10,7 +10,10 @@ export const IDENTITY = {
 export const FULL_NAME = `${IDENTITY.givenName} ${IDENTITY.familyName}`;
 
 export const ROLE ='Ingénieur logiciel en alternance · BPCE SI & ESIEE Paris';
-export const TAGLINE = 'Apprenti ingénieur logiciel. Je construis des outils qui rendent la technique agréable à prendre en main.';
+/** Accroche de l'intro. */
+export const TAGLINE = 'Apprenti ingénieur logiciel.';
+/** Description de partage et de référencement : plus complète que l'accroche. */
+export const PITCH = 'Apprenti ingénieur logiciel. Je construis des outils qui rendent la technique agréable à prendre en main.';
 export const MANIFESTO =
   'J’ai à cœur de construire des choses qui seront encore utiles demain. Pas pour briller le temps d’une démo : pour ceux qui s’en serviront vraiment.';
 export const STACK = [

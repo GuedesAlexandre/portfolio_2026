@@ -1,4 +1,4 @@
-import { CONTACT, FULL_NAME, IDENTITY, TAGLINE } from '../story/about';
+import { CONTACT, FULL_NAME, IDENTITY, PITCH } from '../story/about';
 import { PROJECTS } from '../story/projects';
 
 /**
@@ -8,7 +8,7 @@ import { PROJECTS } from '../story/projects';
 
 export const TITLE = `${FULL_NAME} — ingénieur logiciel`;
 export const DESCRIPTION = `Portfolio d'${FULL_NAME}, ingénieur logiciel en alternance (BPCE SI, ESIEE Paris) : Kubernetes sans YAML, un LLM en local, un algorithme génétique sur la carte de France.`;
-export const SHARE_DESCRIPTION = TAGLINE;
+export const SHARE_DESCRIPTION = PITCH;
 export const OG_IMAGE = { path: '/og.png', width: 1200, height: 630, alt: `${FULL_NAME}, ingénieur logiciel — portfolio` };
 
 type Env = Record<string, string | undefined>;
@@ -44,7 +44,7 @@ export function structuredData(site?: string) {
     givenName: IDENTITY.givenName,
     familyName: IDENTITY.familyName,
     jobTitle: IDENTITY.jobTitle,
-    description: TAGLINE,
+    description: PITCH,
     url: at('/'),
     image: at(OG_IMAGE.path),
     sameAs: CONTACT.links.map((l) => l.href),

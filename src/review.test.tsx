@@ -70,3 +70,8 @@ it('le contact finit sur un trait, sans signature', () => {
   expect(c.querySelector('.contact-sign')).toBeNull();
   expect(c.querySelector('.contact-line')).not.toBeNull();
 });
+
+it('l’intro dit juste « Apprenti ingénieur logiciel. »', () => {
+  const { container } = render(<App />);
+  expect(container.querySelector('.hero-tagline')).toHaveTextContent(/^Apprenti ingénieur logiciel\.$/);
+});
