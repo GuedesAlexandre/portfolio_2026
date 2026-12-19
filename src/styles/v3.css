@@ -108,7 +108,7 @@ main, .contact { position: relative; z-index: 1; }
 
 /* ---------- Déserts médicaux jouable ---------- */
 .gen-play { position: absolute; inset: 0; }
-.gen-controls { position: absolute; left: 5%; top: 14%; z-index: 4; display: grid; justify-items: start; gap: 10px; width: min(380px, 70%); }
+.gen-controls { position: absolute; left: 5%; top: 21%; z-index: 4; display: grid; justify-items: start; gap: 10px; width: min(380px, 70%); }
 .gen-controls .scene-btn { position: static; }
 .gen-controls .scene-btn:disabled { opacity: 0.5; cursor: progress; }
 .gen-range { width: 100%; accent-color: var(--accent); cursor: pointer; }
