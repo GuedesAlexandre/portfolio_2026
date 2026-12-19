@@ -1,4 +1,4 @@
-import { GRID, spawnWalker, stepWalker, type Walker } from './gridField';
+import { GRID, spawnWalker, stepWalker, trailBack, type Walker } from './gridField';
 
 const bounds = { w: 1440, h: 900 };
 const seq = (...xs: number[]) => { let i = 0; return () => xs[i++ % xs.length]; };
@@ -45,4 +45,20 @@ it('reste dans l’intro', () => {
     expect(w.at[1]).toBeGreaterThanOrEqual(0);
     expect(w.at[1]).toBeLessThanOrEqual(bounds.h);
   }
+});
+
+it('la traîne a une longueur fixe, mesurée depuis la tête le long du chemin', () => {
+  const pts = trailBack([[0, 0], [72, 0], [72, 72]], [72, 100], 120);
+  // tête (72,100) → (72,72) : 28, puis (72,72) → (72,0) : 72, puis 20 de plus vers (0,0)
+  expect(pts).toEqual([[72, 100], [72, 72], [72, 0], [52, 0]]);
+});
+
+it('la traîne glisse en continu quand la tête avance', () => {
+  const a = trailBack([[0, 0], [72, 0]], [100, 0], 60).at(-1)!;
+  const b = trailBack([[0, 0], [72, 0]], [101, 0], 60).at(-1)!;
+  expect(b[0] - a[0]).toBeCloseTo(1);
+});
+
+it('traîne plus courte que demandé si le chemin ne suffit pas', () => {
+  expect(trailBack([[0, 0]], [30, 0], 100)).toEqual([[30, 0], [0, 0]]);
 });

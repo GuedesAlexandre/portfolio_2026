@@ -32,3 +32,26 @@ export function stepWalker(w: Walker, b: Bounds, rand: () => number): Walker {
   const back: Dir = [-w.dir[0], -w.dir[1]];
   return { at: [w.at[0] + back[0] * GRID, w.at[1] + back[1] * GRID], dir: back };
 }
+
+/**
+ * Points de la traîne, de la tête vers l'arrière, coupés à `length` pixels le long du chemin parcouru :
+ * le bout de la traîne glisse en continu au lieu de sauter d'une case à chaque intersection.
+ */
+export function trailBack(path: Pt[], head: Pt, length: number): Pt[] {
+  const out: Pt[] = [head];
+  let left = length, cur = head;
+  for (let i = path.length - 1; i >= 0 && left > 0; i--) {
+    const p = path[i];
+    const d = Math.hypot(p[0] - cur[0], p[1] - cur[1]);
+    if (d === 0) continue;
+    if (d >= left) {
+      const k = left / d;
+      out.push([cur[0] + (p[0] - cur[0]) * k, cur[1] + (p[1] - cur[1]) * k]);
+      return out;
+    }
+    out.push(p);
+    left -= d;
+    cur = p;
+  }
+  return out;
+}
