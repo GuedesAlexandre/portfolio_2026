@@ -7,9 +7,11 @@ export type Draw = (ctx: CanvasRenderingContext2D, t: number, w: number, h: numb
 /**
  * Canvas plein cadre, net à toutes les tailles, qui n'anime que lorsqu'il est à l'écran. `stillAt` : image figée si mouvement réduit.
  * `sketch` : la même scène au crayon, montrée à droite du trait rouge tant que la planche n'est pas révélée.
+ * `frameKey` : redessine dès qu'il change (une partie avance même quand la boucle est figée).
  */
-export function AnimatedCanvas({ draw, sketch, stillAt }: { draw: Draw; sketch?: Draw; stillAt: number }) {
+export function AnimatedCanvas({ draw, sketch, stillAt, frameKey }: { draw: Draw; sketch?: Draw; stillAt: number; frameKey?: unknown }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const redraw = useRef<() => void>(() => {});
   const { sweep } = useReveal();
   useEffect(() => {
     const canvas = ref.current!;
@@ -29,6 +31,7 @@ export function AnimatedCanvas({ draw, sketch, stillAt }: { draw: Draw; sketch?:
     };
     const frame = (ms: number) => { paint(still ? stillAt : ms / 1000); if (on && !still) raf = requestAnimationFrame(frame); };
     size(); frame(stillAt * 1000);
+    redraw.current = () => paint(still ? stillAt : performance.now() / 1000);
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { size(); frame(performance.now()); }) : null;
     ro?.observe(canvas);
     const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(([e]) => {
@@ -37,5 +40,6 @@ export function AnimatedCanvas({ draw, sketch, stillAt }: { draw: Draw; sketch?:
     io?.observe(canvas);
     return () => { ro?.disconnect(); io?.disconnect(); cancelAnimationFrame(raf); };
   }, [draw, sketch, stillAt, sweep]);
+  useEffect(() => { redraw.current(); }, [frameKey]);
   return <canvas ref={ref} className="scene-canvas" aria-hidden="true" />;
 }
