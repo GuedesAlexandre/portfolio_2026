@@ -20,8 +20,7 @@ export type GeneticLayout = { fitH: number; fitW: number; centerX: (w: number) =
 /** Sur le site : centrée dans sa planche, un peu à droite pour laisser la place au tableau de bord. */
 export const GENETIC_BOARD: GeneticLayout = { fitH: 0.8, fitW: 0.86, centerX: (w) => w * 0.54 };
 
-/** `generation` : affiche cette génération, carte pleinement visible, au lieu de suivre la boucle (le visiteur la pilote). */
-export type GeneticOptions = { palette?: GeneticPalette; layout?: GeneticLayout; generation?: number };
+export type GeneticOptions = { palette?: GeneticPalette; layout?: GeneticLayout };
 const RANDOM_START = 2000; // nb_hop de la config : taille max d'un individu au départ
 const rnd = (i: number) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
@@ -38,10 +37,9 @@ export function drawGenetic(c: CanvasRenderingContext2D, t: number, w: number, h
   const pal = opts.palette ?? GENETIC_LIGHT, layout = opts.layout ?? GENETIC_BOARD;
   const { ink: INK, accent: ACCENT, dim: DIM } = pal;
   const local = ((t % LOOP) + LOOP) % LOOP;
-  const fixed = opts.generation;
-  const g = fixed === undefined ? generationAt(t) : Math.round(Math.min(GENERATIONS, Math.max(0, fixed)));
+  const g = generationAt(t);
   const conv = convergenceAt(g);
-  const fade = fixed === undefined ? Math.min(1, local / 0.4) * (1 - Math.max(0, (local - (LOOP - 0.7)) / 0.7)) : 1;
+  const fade = Math.min(1, local / 0.4) * (1 - Math.max(0, (local - (LOOP - 0.7)) / 0.7));
 
   const scale = Math.min(h * layout.fitH / d.h, w * layout.fitW / d.w);
   const ox = layout.centerX(w) - (d.w * scale) / 2;

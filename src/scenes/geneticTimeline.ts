@@ -1,7 +1,7 @@
 /** Rythme de la scène « Déserts médicaux », calé sur la vraie config de l'algo (ga.c). */
 export const LOOP = 14;
 export const GENERATIONS = 1000;
-export const RUN = 11; // secondes pour parcourir les générations, puis la meilleure solution reste affichée
+const RUN = 11; // secondes pour parcourir les générations, puis la meilleure solution reste affichée
 
 const local = (t: number) => ((t % LOOP) + LOOP) % LOOP;
 

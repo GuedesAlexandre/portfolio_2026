@@ -60,10 +60,3 @@ it('la replay garde exactement le même rendu (non-régression bande-annonce)', 
   }
 });
 
-it('peut afficher une génération précise, carte pleinement visible', () => {
-  const at0 = traceCtx(); drawGenetic(at0.ctx, 0, 1000, 700, data, { generation: 0 });
-  expect(at0.log.some((l) => l.startsWith('fillText(génération 0000 / 1000,'))).toBe(true);
-  expect(at0.log).not.toContain('globalAlpha=0');
-  const end = traceCtx(); drawGenetic(end.ctx, 0, 1000, 700, data, { generation: 1000 });
-  expect(end.log.some((l) => l.startsWith('fillText(meilleure solution'))).toBe(true);
-});

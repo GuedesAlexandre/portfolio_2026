@@ -1,15 +1,15 @@
-import { IDLE_RESUME_MS, lockPhase, paintReveal, phaseAt, sweepAt } from './reveal';
+import { lockPhase, paintReveal, phaseAt, sweepAt } from './reveal';
 
-it('passe du croquis à l’objet puis au jeu', () => {
+it('passe du croquis à l’objet puis au vivant', () => {
   expect(phaseAt(0.1)).toBe('sketch');
   expect(phaseAt(0.3)).toBe('object');
-  expect(phaseAt(0.5)).toBe('play');
+  expect(phaseAt(0.5)).toBe('live');
 });
 
-it('reste en jeu une fois atteint', () => {
-  expect(lockPhase('play', 'sketch')).toBe('play');
+it('reste vivante une fois révélée', () => {
+  expect(lockPhase('live', 'sketch')).toBe('live');
   expect(lockPhase('object', 'sketch')).toBe('sketch');
-  expect(lockPhase('sketch', 'play')).toBe('play');
+  expect(lockPhase('sketch', 'live')).toBe('live');
 });
 
 it('balaye de 0 à 1 pendant la phase objet', () => {
@@ -19,8 +19,6 @@ it('balaye de 0 à 1 pendant la phase objet', () => {
   expect(sweepAt(0.29)).toBeCloseTo(0.5, 1);
   expect(sweepAt(0.9)).toBe(1);
 });
-
-it('reprend la boucle après 8 s sans interaction', () => { expect(IDLE_RESUME_MS).toBe(8000); });
 
 it('dessine le croquis puis l’objet à gauche du trait', () => {
   const calls: string[] = [];

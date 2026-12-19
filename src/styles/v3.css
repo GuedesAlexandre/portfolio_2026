@@ -69,7 +69,6 @@ main, .contact { position: relative; z-index: 1; }
 
 /* ---------- Du croquis à l'objet ---------- */
 .stage { --sweep: 0; position: absolute; inset: 0; }
-.stage:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .stage-sweep {
   position: absolute; top: 0; bottom: 0; left: calc(var(--sweep) * 100%); width: 2px; margin-left: -1px;
   background: var(--accent); opacity: 0; pointer-events: none; z-index: 3; transition: opacity 0.3s;
@@ -79,58 +78,6 @@ main, .contact { position: relative; z-index: 1; }
   position: absolute; top: 0; bottom: 0; right: 0; left: calc(var(--sweep) * 100%); z-index: 2; pointer-events: none;
   -webkit-backdrop-filter: grayscale(1) contrast(1.5) brightness(1.2) sepia(0.15); backdrop-filter: grayscale(1) contrast(1.5) brightness(1.2) sepia(0.15);
 }
-.stage-prompt {
-  position: absolute; left: 50%; top: 12%; z-index: 4; margin: 0; padding: 6px 12px; transform: translateX(-50%);
-  font: 500 13px / 1.4 var(--sans); letter-spacing: 0.04em; color: var(--accent); background: rgb(var(--bg-rgb) / 0.9);
-  white-space: nowrap; pointer-events: none; animation: prompt-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.stage-prompt::before { content: '↳ '; }
-@keyframes prompt-in { from { opacity: 0; translate: 0 6px; } }
-@media (prefers-reduced-motion: reduce) { .stage-prompt { animation: none; } }
-
-/* ---------- MovieRecom jouable ---------- */
-.mood-play { position: absolute; inset: 0; }
-.mood-controls { position: absolute; left: 0; right: 0; bottom: 9%; z-index: 4; display: grid; justify-items: center; gap: 10px; }
-.mood-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.mood-chip {
-  min-height: 44px; padding: 0 18px; border: 1px solid rgb(var(--ink-rgb) / 0.3); border-radius: 999px; background: rgb(var(--bg-rgb) / 0.92);
-  font: 400 italic 20px / 1 var(--serif); color: var(--ink); cursor: pointer; transition: border-color 0.2s, color 0.2s, background 0.2s;
-}
-.mood-chip:hover { border-color: var(--accent); color: var(--accent); }
-.mood-chip[aria-pressed='true'] { border-color: var(--accent); background: var(--accent); color: var(--bg); }
-.mood-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.mood-note { margin: 0; padding: 2px 8px; font: 400 12px / 1.4 var(--sans); color: var(--dim); background: rgb(var(--bg-rgb) / 0.85); }
-.mood-reply {
-  position: absolute; left: 7%; top: 50%; z-index: 4; max-width: min(40%, 320px); margin: 0; padding: 14px 18px; transform: translateY(-50%);
-  font: 400 italic clamp(19px, 1.7vw, 24px) / 1.3 var(--serif); color: var(--ink); background: rgb(var(--bg-rgb) / 0.94);
-  border-left: 2px solid var(--accent); animation: prompt-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) 1.8s both;
-}
-@media (prefers-reduced-motion: reduce) { .mood-reply { animation: none; } }
-
-/* ---------- Déserts médicaux jouable ---------- */
-.gen-play { position: absolute; inset: 0; }
-.gen-controls { position: absolute; left: 5%; top: 21%; z-index: 4; display: grid; justify-items: start; gap: 10px; width: min(380px, 70%); }
-.gen-controls .scene-btn { position: static; }
-.gen-controls .scene-btn:disabled { opacity: 0.5; cursor: progress; }
-.gen-range { width: 100%; accent-color: var(--accent); cursor: pointer; }
-.gen-range:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-.gen-stats { margin: 0; padding: 2px 6px; font: 400 13px / 1.4 ui-monospace, 'SFMono-Regular', Menlo, monospace; color: var(--ink); background: rgb(var(--bg-rgb) / 0.85); font-variant-numeric: tabular-nums; }
-
-/* ---------- Kelp jouable ---------- */
-.kelp-play { position: absolute; inset: 0; }
-.kelp-node {
-  position: absolute; z-index: 3; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: grab;
-  touch-action: none; -webkit-tap-highlight-color: transparent;
-}
-.kelp-node:active { cursor: grabbing; }
-.kelp-node:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.kelp-reset, .scene-btn {
-  position: absolute; z-index: 4; padding: 8px 12px; border: 1px solid rgb(var(--ink-rgb) / 0.25); background: rgb(var(--bg-rgb) / 0.92);
-  font: 500 13px / 1 var(--sans); letter-spacing: 0.04em; color: var(--ink); cursor: pointer;
-}
-.kelp-reset { left: 5%; top: 16%; }
-.kelp-reset:hover, .scene-btn:hover { border-color: var(--accent); color: var(--accent); }
-.kelp-reset:focus-visible, .scene-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .project-text {
   grid-area: text; position: relative; z-index: 7; align-self: center; display: grid; justify-items: start; text-align: left;
@@ -315,33 +262,7 @@ main, .contact { position: relative; z-index: 1; }
 .az-mult { padding: 4px 12px; background: #e5322d; border: 2px solid #ede8df; }
 @keyframes az-score { 0%, 70% { opacity: 0; transform: translate(-50%, 12px) scale(0.9); } 74%, 90% { opacity: 1; transform: translate(-50%, 0) scale(1); } 96%, 100% { opacity: 0; transform: translate(-50%, -8px) scale(1); } }
 
-/* Phase de jeu : une main de 8 en éventail ; les cartes choisies se lèvent ; jouer réveille le Cthulhu. */
-.az-table { position: absolute; left: 50%; bottom: 12cqh; display: flex; transform: translateX(-50%); }
-.az-pick {
-  --i: 0; --n: 8; --k: calc(var(--i) - (var(--n) - 1) / 2);
-  position: relative; width: clamp(48px, 7.4cqw, 116px); margin: 0 -0.9cqw; padding: 0; border: 0; background: none; cursor: pointer;
-  transform-origin: 50% 130%; rotate: calc(var(--k) * 4deg); translate: 0 calc(abs(var(--k)) * 0.9cqh);
-  transition: translate 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s;
-  filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.55)); -webkit-tap-highlight-color: transparent;
-}
-.az-pick img { display: block; width: 100%; height: auto; image-rendering: pixelated; animation: az-sway 3.4s ease-in-out infinite; animation-delay: calc(var(--i) * -0.4s); }
-.az-table.is-active .az-pick img { animation-play-state: paused; }
-.az-pick:hover { translate: 0 calc(abs(var(--k)) * 0.9cqh - 1.5cqh); }
-.az-pick.is-on { translate: 0 calc(abs(var(--k)) * 0.9cqh - 6cqh); filter: drop-shadow(0 0 0 #ede8df) drop-shadow(0 0 8px rgb(229 50 45 / 0.85)); }
-.az-pick[aria-disabled='true'] { cursor: not-allowed; }
-.az-pick:focus-visible { outline: 2px solid #ede8df; outline-offset: 3px; z-index: 1; }
-.az-table.is-played .az-pick.is-on { translate: 0 calc(abs(var(--k)) * 0.9cqh - 10cqh); }
-.az-actions { position: absolute; right: 5%; top: 50%; z-index: 4; display: grid; gap: 8px; transform: translateY(-50%); }
-.az-actions .scene-btn { position: static; font: 400 clamp(14px, 1.6cqw, 20px) 'Pix32', monospace; letter-spacing: 0.02em; background: rgb(20 20 40 / 0.85); color: #ede8df; border: 2px solid #ede8df; }
-.az-actions .scene-btn:hover { color: #ede8df; border-color: #e5322d; background: #e5322d; }
-.az-actions .scene-btn:disabled { opacity: 0.4; cursor: not-allowed; background: rgb(20 20 40 / 0.85); border-color: #ede8df; }
-.az-score.is-shown { left: 50%; bottom: auto; top: 22%; opacity: 1; animation: az-pop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.az-total { padding: 4px 12px; background: #ede8df; color: #161513; border: 2px solid #ede8df; }
-@keyframes az-pop { from { opacity: 0; transform: translate(-50%, 12px) scale(0.9); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
-.az:has(.az-table.is-played) .az-eye { animation-duration: 0.9s; scale: 1.6; }
-
 @media (prefers-reduced-motion: reduce) {
-  .az-pick img, .az-score.is-shown { animation: none; }
   .az-frame, .az-eye, .az-card, .az-score { animation: none; }
   .az-score { opacity: 1; }
 }

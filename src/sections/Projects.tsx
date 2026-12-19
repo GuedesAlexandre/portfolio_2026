@@ -8,13 +8,6 @@ import { PROJECTS, type Project } from '../story/projects';
 import { ArrowIcon } from '../ui/ArrowIcon';
 
 const SCENES = { kelp: KelpScene, movierecom: CatalogueScene, azathro: AzathroScene, deserts: GeneticScene };
-/** L'invite qui apparaît quand la planche devient jouable. */
-const PROMPTS = {
-  kelp: 'tire un câble entre deux alvéoles',
-  movierecom: 'choisis ton envie du soir',
-  azathro: 'joue jusqu’à 5 cartes',
-  deserts: 'lance l’évolution',
-};
 
 /** Un projet = une planche : la scène occupe l'essentiel de l'écran, le texte tient dans une colonne, côté alterné. */
 function ProjectBlock({ p, index }: { p: Project; index: number }) {
@@ -23,7 +16,7 @@ function ProjectBlock({ p, index }: { p: Project; index: number }) {
   return (
     <article id={p.id} className={`project project-${p.id}${index % 2 ? ' is-flipped' : ''}`}>
       <div className="project-painting">
-        <SceneStage prompt={PROMPTS[p.id]} label={`${p.title}, à manipuler`} veil={p.id === 'azathro'}><Scene /></SceneStage>
+        <SceneStage label={`${p.title} : illustration animée`} veil={p.id === 'azathro'}><Scene /></SceneStage>
       </div>
       <div className="project-text">
         <p className="project-context">

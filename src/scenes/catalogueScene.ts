@@ -25,25 +25,16 @@ function poster(c: CanvasRenderingContext2D, pal: CataloguePalette, i: number, x
   c.fillRect(x + w * 0.12, y + h * 0.86, w * 0.3, Math.max(1, h * 0.015));
 }
 
-/** Ce que montre la scène : allumage de chaque affiche, film mis en avant, défilement. */
-export type CatalogueView = { lit: (i: number) => number; spot: number; chosen: number; travel: number };
-
 export function drawCatalogue(c: CanvasRenderingContext2D, t: number, w: number, h: number, pal: CataloguePalette = CATALOGUE_LIGHT) {
   const local = ((t % LOOP) + LOOP) % LOOP;
   const spot = spotlightAt(t);
-  // Le défilement ralentit puis s'arrête quand le film du soir est choisi (en largeurs d'affiche).
-  const travel = (local < 7.4 ? local : 7.4 + (local - 7.4) * (1 - spot)) * 0.35;
-  drawCatalogueWith(c, w, h, { lit: (i) => litAt(i, t), spot, chosen: CHOSEN, travel }, pal);
-}
-
-export function drawCatalogueWith(c: CanvasRenderingContext2D, w: number, h: number, view: CatalogueView, pal: CataloguePalette = CATALOGUE_LIGHT) {
-  const { spot, chosen: CHOSEN_I } = view;
   c.globalAlpha = 1;
   c.fillStyle = pal.bg; c.fillRect(0, 0, w, h);
 
   const pw = Math.max(48, h * 0.13), ph = pw * 1.5, gap = pw * 0.18, pitch = pw + gap;
   const top = (h - (ROWS * ph + (ROWS - 1) * gap)) / 2;
-  const travel = view.travel * pw;
+  // Le défilement ralentit puis s'arrête quand le film du soir est choisi.
+  const travel = (local < 7.4 ? local : 7.4 + (local - 7.4) * (1 - spot)) * pw * 0.35;
   let chosenAt = { x: 0, y: 0 };
 
   for (let row = 0; row < ROWS; row++) {
@@ -54,9 +45,9 @@ export function drawCatalogueWith(c: CanvasRenderingContext2D, w: number, h: num
       const x = k * pitch - (off % pitch);
       const col = ((k + Math.floor(off / pitch)) % COLS + COLS) % COLS;
       const i = row * COLS + col;
-      if (i === CHOSEN_I && Math.abs(x + pw / 2 - w * 0.78) < COLS * pitch / 2) chosenAt = { x, y };
-      if (i === CHOSEN_I) continue;
-      c.globalAlpha = 0.06 + 0.4 * view.lit(i);
+      if (i === CHOSEN && Math.abs(x + pw / 2 - w * 0.78) < COLS * pitch / 2) chosenAt = { x, y };
+      if (i === CHOSEN) continue;
+      c.globalAlpha = 0.06 + 0.4 * litAt(i, t);
       poster(c, pal, i, x, y, pw, ph);
     }
   }
@@ -71,7 +62,7 @@ export function drawCatalogueWith(c: CanvasRenderingContext2D, w: number, h: num
     c.globalAlpha = 1; c.fillStyle = g; c.fillRect(x - pw * s * 2, y - ph * s, pw * s * 5, ph * s * 3);
   }
   c.globalAlpha = 0.62 + 0.38 * spot;
-  poster(c, pal, CHOSEN_I, x, y, pw * s, ph * s);
+  poster(c, pal, CHOSEN, x, y, pw * s, ph * s);
   if (spot > 0) {
     c.globalAlpha = spot; c.strokeStyle = '#f5c518'; c.lineWidth = 2; c.strokeRect(x, y, pw * s, ph * s);
     c.fillStyle = pal.ink; c.textAlign = 'center';
