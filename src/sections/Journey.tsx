@@ -17,7 +17,7 @@ export function Journey() {
           </li>
         ))}
       </ol>
-      <p className="margin-note n-5" aria-hidden="true">ingénieur, 2028</p>
+      <p className="tag journey-tag">↳ ingénieur, 2028</p>
       <div className="sheets">
         <Sheet title="La stack" rows={STACK.map((s) => [s.part, s.value])} />
         <Sheet title="Le reste" rows={INVENTORY} />

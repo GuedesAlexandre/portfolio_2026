@@ -7,7 +7,6 @@
   --accent: #cf2a25;
   --serif: 'Instrument Serif', 'Times New Roman', serif;
   --sans: 'Hanken Grotesk', system-ui, sans-serif;
-  --hand: 'Homemade Apple', cursive;
   --gutter: clamp(16px, 4vw, 64px);
   color-scheme: light;
 }

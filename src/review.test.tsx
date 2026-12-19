@@ -1,4 +1,9 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
+import v3Css from './styles/v3.css?raw';
+import menuCss from './styles/menu.css?raw';
+import tokensCss from './styles/tokens.css?raw';
+// oxlint-disable-next-line import/default -- import brut de Vite
+import mainSrc from './main.tsx?raw';
 import { Component } from 'react';
 import App from './App';
 import * as caps from './story/capabilities';
@@ -32,4 +37,19 @@ it('ne casse pas la page si la 3D plante', () => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   render(<div><SafeBoundary><Boom /></SafeBoundary><p>texte</p></div>);
   expect(screen.getByText('texte')).toBeInTheDocument();
+});
+
+it('n’utilise plus la police manuscrite sur le site', () => {
+  expect([v3Css, menuCss, tokensCss].join('\n')).not.toMatch(/--hand|Homemade Apple/);
+  expect(mainSrc).not.toMatch(/homemade-apple/);
+});
+
+it('affiche la note de projet en étiquette', () => {
+  render(<App />);
+  expect(within(document.getElementById('kelp')!).getByText(/zéro ligne de YAML/)).toHaveClass('tag');
+});
+
+it('ne garde aucune note de marge', () => {
+  const { container } = render(<App />);
+  expect(container.querySelector('.margin-note')).toBeNull();
 });

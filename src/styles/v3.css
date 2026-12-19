@@ -3,17 +3,14 @@
   position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center;
   padding: 22px var(--gutter); color: var(--bg); mix-blend-mode: difference;
 }
-.logo { font: 400 26px var(--hand); text-decoration: none; }
+.logo { font: 400 italic 30px var(--serif); text-decoration: none; }
 
 /* ---------- Canvas des particules (derrière le texte) ---------- */
 .particle-stage { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 main, .contact { position: relative; z-index: 1; }
 
-/* ---------- Notes de marge manuscrites : une par écran, assez grandes pour être lues ---------- */
-.margin-note {
-  position: absolute; margin: 0; font: 400 clamp(18px, 1.35vw, 22px) / 1.4 var(--hand); color: var(--accent);
-  transform: rotate(-4deg); white-space: nowrap; pointer-events: none; z-index: 6;
-}
+/* ---------- Étiquettes rouges (ex-notes de marge) ---------- */
+.tag { margin: 0; font: 500 13px / 1.4 var(--sans); letter-spacing: 0.04em; color: var(--accent); }
 
 /* ---------- Liens texte : encre, soulignés de rouge ---------- */
 .hero-down, .more, .contact-links a {
@@ -33,7 +30,6 @@ main, .contact { position: relative; z-index: 1; }
   margin: 0; font: 400 clamp(76px, 18vw, 290px) / 0.82 var(--serif); letter-spacing: -0.03em; position: relative; z-index: 1;
 }
 .hero-tagline { margin: 56px 0 0; max-width: 34ch; font: 400 italic clamp(21px, 2vw, 30px) / 1.3 var(--serif); color: var(--ink); position: relative; z-index: 7; text-wrap: balance; }
-.hero .n-1 { left: 10%; bottom: 18%; transform: rotate(-3deg); }
 .hero-down { margin-top: 32px; font-size: 15px; position: relative; z-index: 7; }
 
 .hero.is-revealed .hero-title { opacity: 1; transform: none; }
@@ -79,7 +75,7 @@ main, .contact { position: relative; z-index: 1; }
 .project-context { margin: 0 0 10px; font-size: 14px; color: var(--dim); letter-spacing: 0.02em; }
 .project-index { margin-right: 14px; font: 400 italic 17px var(--serif); color: var(--ink); }
 .project-title { margin: 0 0 14px; font: 400 clamp(60px, 6.6vw, 116px) / 0.9 var(--serif); letter-spacing: -0.02em; }
-.project-note { position: static; display: inline-block; margin: 0 0 20px 4px; }
+.project-tag { margin: 0 0 20px; }
 .project-role { margin: 0 0 12px; font-size: 15px; color: var(--ink); }
 .project-role span { margin-right: 8px; font: 400 italic 17px var(--serif); color: var(--dim); }
 .project-summary { margin: 0 0 20px; color: var(--ink); max-width: 46ch; }
@@ -110,7 +106,7 @@ main, .contact { position: relative; z-index: 1; }
 .timeline li:first-child .timeline-dot { background: var(--accent); border-color: var(--accent); }
 .timeline-what { display: grid; gap: 4px; max-width: 44ch; color: var(--dim); }
 .timeline-what strong { font-weight: 500; color: var(--ink); }
-.journey .n-5 { right: 10%; top: 16vh; transform: rotate(6deg); }
+.journey-tag { text-align: center; margin: 4vh 0 0; }
 
 .sheets { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px 72px; max-width: 980px; margin: 0 auto; }
 .sheet-title { margin: 0 0 14px; font: 400 italic 26px var(--serif); }
@@ -129,13 +125,6 @@ main, .contact { position: relative; z-index: 1; }
 }
 .contact-links { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 32px; padding: 0; margin: 0 0 12vh; }
 .contact-links a { display: inline-flex; align-items: center; gap: 6px; }
-.contact-sign { width: min(300px, 60vw); height: auto; overflow: visible; margin-bottom: 18px; }
-.contact-sign path {
-  fill: var(--ink); fill-opacity: 0; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
-  stroke-dasharray: 1; stroke-dashoffset: 1;
-  animation: sign 0.5s cubic-bezier(0.45, 0.05, 0.35, 1) forwards paused, ink 0.6s ease forwards paused;
-}
-.contact-sign.is-drawn path { animation-play-state: running; }
 .contact-foot { margin: 0; font-size: 13px; color: var(--dim); }
 
 /* ---------- Écrans bas, sans 3D, mobile ---------- */
@@ -160,7 +149,6 @@ main, .contact { position: relative; z-index: 1; }
   .hero { padding: 88px var(--gutter) 64px; }
   .hero-role { font-size: 11px; letter-spacing: 0.1em; margin-bottom: 20px; }
   .hero-tagline { margin-top: 36px; }
-  .hero .n-1 { display: none; }
   .project-painting { height: 56vh; }
   .timeline { gap: 36px; }
   .timeline::before { left: 6px; }
@@ -168,7 +156,6 @@ main, .contact { position: relative; z-index: 1; }
   .timeline-when { grid-column: 2; text-align: left; font-size: 28px; }
   .timeline-dot { grid-column: 1; grid-row: 1; align-self: center; }
   .timeline-what { grid-column: 2; }
-  .journey .n-5 { display: none; }
   .sheets { grid-template-columns: 1fr; }
 }
 
@@ -177,8 +164,7 @@ main, .contact { position: relative; z-index: 1; }
 
 @media (prefers-reduced-motion: reduce) {
   .timeline::before, .timeline-dot { transition: none; }
-  .contact-sign path { animation: none; stroke-dashoffset: 0; fill-opacity: 1; stroke-opacity: 0; }
-}
+  }
 
 /* ---------- Loader : la page se trace, un gribouillis se dénoue en signature ---------- */
 .loader {
@@ -214,7 +200,7 @@ main, .contact { position: relative; z-index: 1; }
 .loader.is-leaving .signature { transform: translateY(-6vh) scale(0.94); opacity: 0; }
 
 .loader-note {
-  position: absolute; margin: 0; font: 400 clamp(18px, 1.6vw, 24px) / 1.3 var(--hand); color: var(--accent); white-space: nowrap;
+  position: absolute; margin: 0; font: 400 italic clamp(18px, 1.6vw, 24px) / 1.3 var(--serif); color: var(--accent); white-space: nowrap;
   opacity: 0; animation: note 1.3s ease var(--at) both;
 }
 .loader-note-1 { left: 66%; top: -6%; transform: rotate(-7deg); }
