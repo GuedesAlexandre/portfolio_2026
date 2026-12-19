@@ -59,10 +59,11 @@ it('le fil rouge traverse la frise et souligne l’adresse du contact', () => {
   expect(document.querySelector('svg.red-thread')).not.toBeNull();
 });
 
-it('remplace le menu par le cartouche', () => {
+it('garde le burger, et son sommaire donne la révision du site', () => {
   render(<App />);
-  expect(document.querySelector('.burger')).toBeNull();
-  expect(screen.getByRole('navigation', { name: 'planches' })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'ouvrir le menu' })).toBeInTheDocument();
+  expect(document.querySelector('.cartouche')).toBeNull();
+  expect(document.querySelector('.menu-rev')).toHaveTextContent(/^rév\. /);
 });
 
 it('chaque projet passe le fil entre son texte et sa scène, et porte ses annotations', () => {

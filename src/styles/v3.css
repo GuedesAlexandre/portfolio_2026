@@ -15,24 +15,12 @@
 .thread-between { left: 50%; top: -5vh; }
 .thread-underline { left: calc(-1 * var(--indent)); right: 0; width: auto; top: auto; bottom: -10px; height: 0; }
 
-/* ---------- Le cartouche, comme en bas d'un plan : nom, planche en cours, sommaire, révision ---------- */
-.cartouche {
-  position: fixed; right: 16px; top: 16px; z-index: 20; width: 272px; display: grid;
-  border: 1px solid var(--ink); background: rgb(var(--bg-rgb) / 0.94); font: 400 11px / 1.3 var(--mono); letter-spacing: 0.02em; color: var(--ink);
+/* ---------- Navigation ---------- */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center;
+  padding: 22px var(--gutter); color: var(--bg); mix-blend-mode: difference; pointer-events: none;
 }
-.cartouche > * { margin: 0; padding: 7px 10px; }
-.cartouche > * + * { border-top: 1px solid var(--ink); }
-.cartouche-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.cartouche-name { font: 400 italic 17px / 1 var(--serif); letter-spacing: 0; }
-.cartouche-plate { display: flex; gap: 8px; }
-.cartouche-count { color: var(--accent); }
-.cartouche-nav { display: grid; grid-template-columns: repeat(5, 1fr); padding: 0; }
-.cartouche-nav a { display: grid; place-items: center; min-height: 32px; color: var(--dim); text-decoration: none; transition: color 0.2s, background 0.2s; }
-.cartouche-nav a + a { border-left: 1px solid rgb(var(--ink-rgb) / 0.25); }
-.cartouche-nav a:hover { color: var(--accent); }
-.cartouche-nav a[aria-current] { color: var(--bg); background: var(--accent); }
-.cartouche-nav a:focus-visible { outline-offset: -3px; }
-.cartouche-rev { color: var(--dim); }
+.logo { font: 400 italic 30px var(--serif); text-decoration: none; pointer-events: auto; }
 
 /* ---------- Canvas des particules (derrière le texte) ---------- */
 main, .contact { position: relative; z-index: 1; }
@@ -213,16 +201,10 @@ main, .contact { position: relative; z-index: 1; }
 }
 
 @media (max-width: 767px) {
-  /* Le fil devient une marge à 10 px ; le texte part de la gouttière. Le cartouche se réduit à une barre en bas. */
+  /* Le fil devient une marge à 10 px ; le texte part de la gouttière. */
   :root { --indent: 0px; }
-  body { padding-bottom: 46px; }
   .hero { padding: 72px var(--gutter) 64px; }
   .hero-note { grid-column: 1 / -1; margin-top: 36px; }
-  .cartouche { left: 0; right: 0; top: auto; bottom: 0; width: auto; grid-template-columns: auto 1fr; border-width: 1px 0 0; }
-  .cartouche-name, .cartouche-rev { display: none; }
-  .cartouche > * + * { border-top: 0; }
-  .cartouche-head { align-items: center; border-right: 1px solid var(--ink); }
-  .cartouche-nav a { min-height: 44px; }
   .thread-rail { left: 6px; }
   .journey-tag { grid-template-columns: 14px 18px 1fr; }
   .hero-role { font-size: 11px; letter-spacing: 0.1em; margin-bottom: 20px; }

@@ -6,7 +6,7 @@ import { Journey } from './sections/Journey';
 import { Manifesto } from './sections/Manifesto';
 import { Projects } from './sections/Projects';
 import { RedThread } from './thread/RedThread';
-import { Cartouche } from './ui/Cartouche';
+import { Menu } from './ui/Menu';
 import './styles/v3.css';
 
 /** Les sections sont rendues après que le navigateur a tenté d'aller au #fragment : on le refait. */
@@ -29,7 +29,10 @@ export default function App() {
     <div className="site">
       {/* Le loader se retire seul après son fondu ; `loading` ne sert qu'à révéler le titre. */}
       <Loader whenReady={ready} onDone={endLoading} />
-      <Cartouche />
+      <header className="nav">
+        <a href="#intro" className="logo" aria-label="accueil">a.</a>
+      </header>
+      <Menu />
       <main>
         <Hero revealed={!loading} />
         <Manifesto ref={manifesto} />
