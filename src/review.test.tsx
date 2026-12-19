@@ -58,3 +58,15 @@ it('ne garde aucune note de marge', () => {
   const { container } = render(<App />);
   expect(container.querySelector('.margin-note')).toBeNull();
 });
+
+it('la frise expose l’avancement du trait', () => {
+  render(<App />);
+  expect(document.querySelector<HTMLElement>('.timeline')!.style.getPropertyValue('--trace')).toBe('0');
+});
+
+it('le contact finit sur un trait, sans signature', () => {
+  render(<App />);
+  const c = document.getElementById('contact')!;
+  expect(c.querySelector('.contact-sign')).toBeNull();
+  expect(c.querySelector('.contact-line')).not.toBeNull();
+});
