@@ -1,8 +1,13 @@
 import { act, render, screen } from '@testing-library/react';
 import { Loader } from './Loader';
+import { NAME_OUTLINE } from './nameOutline';
+
+const mockReducedMotion = (on: boolean) => {
+  vi.stubGlobal('matchMedia', (q: string) => ({ matches: on && q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {} }));
+};
 
 beforeEach(() => vi.useFakeTimers());
-afterEach(() => vi.useRealTimers());
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); sessionStorage.clear(); });
 
 it('annonce le chargement puis disparaît quand tout est prêt', async () => {
   let ready!: () => void;
@@ -23,9 +28,21 @@ it('ne bloque jamais la page plus de maxMs', async () => {
   expect(onDone).toHaveBeenCalledTimes(1);
 });
 
-it('trace le nom à la plume pendant le chargement', () => {
+it('un trait parcourt la grille puis trace le nom', () => {
   const { container } = render(<Loader whenReady={new Promise(() => {})} onDone={() => {}} />);
-  const path = container.querySelector('svg.signature path');
-  expect(path).not.toBeNull();
-  expect(path).toHaveAttribute('pathLength', '1');
+  expect(container.querySelector('path.route')).toHaveAttribute('pathLength', '1');
+  expect(container.querySelectorAll('path.name-glyph')).toHaveLength(NAME_OUTLINE.glyphs.length);
+});
+
+it('version courte quand le mouvement est réduit : pas de route tracée', () => {
+  mockReducedMotion(true);
+  const { container } = render(<Loader whenReady={new Promise(() => {})} onDone={() => {}} />);
+  expect(container.querySelector('.route')).toBeNull();
+  expect(container.querySelectorAll('.name-glyph')).toHaveLength(NAME_OUTLINE.glyphs.length);
+});
+
+it('ne garde plus la signature manuscrite', () => {
+  const { container } = render(<Loader whenReady={new Promise(() => {})} onDone={() => {}} />);
+  expect(container.querySelector('.signature')).toBeNull();
+  expect(container.textContent).not.toMatch(/un truc complexe/);
 });

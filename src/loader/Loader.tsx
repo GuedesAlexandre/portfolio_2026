@@ -1,47 +1,37 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { SIGNATURE } from './signature';
-import { knot, line, smooth, toPath, untangle } from './thread';
+import { gridRoute, type Pt } from './gridRoute';
+import { NAME_OUTLINE } from './nameOutline';
 
 /**
- * L'histoire du loader, en secondes : la page du carnet se trace, la plume gribouille « un truc complexe »,
- * on tire sur le fil, la pelote se dénoue en une ligne, et la ligne s'écrit en signature.
+ * L'entrée, en secondes : un trait rouge part du bord, suit la grille du papier à angles droits jusqu'au nom,
+ * puis en trace les contours lettre par lettre ; les lettres prennent l'encre et le trait s'efface.
+ * Tout est en CSS : l'animation tourne dès le HTML prérendu, avant même que React s'hydrate.
  */
-const T = { knot: [0.35, 1.4], untangle: [1.5, 2.5], sign: 2.45, glyphGap: 0.13, glyph: 0.45 } as const;
-const INK_AT = T.sign + SIGNATURE.glyphs.length * T.glyphGap + 0.15;
-export const STORY_MS = Math.round((INK_AT + 0.5) * 1000);
+const T = { route: 0.2, routeDur: 1.0, glyph: 1.15, glyphGap: 0.09, glyphDur: 0.5, ink: 2.05 } as const;
+export const STORY_MS = Math.round((T.ink + 0.55) * 1000);
 
-const N = 220;
-const KNOT = knot(N, SIGNATURE.width / 2, 135, 110);
-const LINE = line(N, 40, SIGNATURE.width - 40, 228);
+/** Scène fixe (unités SVG) : le nom y est centré, la route suit une grille de 40. */
+const VIEW = { w: 1200, h: 600, cell: 40, nameW: 760 };
+const S = VIEW.nameW / NAME_OUTLINE.width;
+const NAME_X = (VIEW.w - VIEW.nameW) / 2, NAME_Y = (VIEW.h - NAME_OUTLINE.height * S) / 2;
+/** Le trait arrive là où commence le contour du « A ». */
+const firstPoint = (d: string): Pt => { const [x, y] = d.slice(1).split(/[ L]/).map(Number); return [NAME_X + x * S, NAME_Y + y * S]; };
+const ROUTE = gridRoute(VIEW.w, VIEW.h, VIEW.cell, firstPoint(NAME_OUTLINE.glyphs[0]), 3);
+const ROUTE_D = ROUTE.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('');
 const SEEN = 'carnet-intro-vu';
 
 const seenBefore = () => { try { return sessionStorage.getItem(SEEN) === '1'; } catch { return false; } };
 const markSeen = () => { try { sessionStorage.setItem(SEEN, '1'); } catch { /* navigation privée : on rejouera */ } };
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/**
- * Quand l'histoire a commencé, en temps de `performance.now()`. La page arrive prérendue : les tracés CSS de la
- * signature tournent déjà avant que React s'hydrate, on cale donc le fil sur leur départ réel.
- */
+/** Quand l'histoire a commencé (temps de `performance.now()`) : les animations CSS partent avant l'hydratation. */
 function storyStart(svg: SVGSVGElement | null): number {
   const t = svg?.querySelector('path')?.getAnimations?.()[0]?.startTime;
   return typeof t === 'number' ? t : performance.now();
 }
 
-/** Le fil à l'instant `s` (en secondes depuis le début de l'histoire). */
-function threadAt(s: number): string {
-  const [k0, k1] = T.knot, [u0, u1] = T.untangle;
-  if (s < k0) return '';
-  if (s < k1) return toPath(KNOT, 0, 2 + (N - 2) * smooth((s - k0) / (k1 - k0)));
-  if (s < u0) return toPath(KNOT);
-  if (s < u1) return toPath(untangle(KNOT, LINE, (s - u0) / (u1 - u0)));
-  // La plume consomme le fil à mesure qu'elle écrit le nom.
-  const q = smooth((s - T.sign) / (INK_AT - T.sign));
-  return q < 1 ? toPath(LINE, (N - 2) * q) : '';
-}
-
-/** Écran de chargement : une petite histoire, puis le titre prend le relais. Rejouée une seule fois par session. */
-export function Loader({ whenReady, onDone, minMs = STORY_MS, maxMs = 8000 }: {
+/** Écran d'entrée : une courte histoire, puis le titre prend le relais. Rejouée une seule fois par session. */
+export function Loader({ whenReady, onDone, minMs = STORY_MS, maxMs = 4000 }: {
   whenReady: Promise<unknown>; onDone: () => void; minMs?: number; maxMs?: number;
 }) {
   // Même premier rendu qu'au build (histoire complète) ; la version courte est choisie avant l'affichage.
@@ -50,7 +40,6 @@ export function Loader({ whenReady, onDone, minMs = STORY_MS, maxMs = 8000 }: {
   const svg = useRef<SVGSVGElement>(null);
   const [leaving, setLeaving] = useState(false);
   const [gone, setGone] = useState(false);
-  const thread = useRef<SVGPathElement>(null);
   const left = useRef(false);
 
   const leave = useCallback(() => {
@@ -58,7 +47,7 @@ export function Loader({ whenReady, onDone, minMs = STORY_MS, maxMs = 8000 }: {
     left.current = true;
     markSeen();
     setLeaving(true);
-    // Le titre apparaît pendant que le loader s'efface (fondu croisé), pas après.
+    // Le titre apparaît pendant que l'entrée s'efface (fondu croisé), pas après.
     onDone();
     setTimeout(() => setGone(true), 750);
   }, [onDone]);
@@ -72,37 +61,18 @@ export function Loader({ whenReady, onDone, minMs = STORY_MS, maxMs = 8000 }: {
     return () => { alive = false; };
   }, [whenReady, minMs, maxMs, brief, leave]);
 
-  // Le fil est redessiné à chaque image, sans passer par React.
-  useEffect(() => {
-    if (brief || typeof requestAnimationFrame === 'undefined') return;
-    let raf = 0;
-    const t0 = storyStart(svg.current);
-    const frame = (now: number) => {
-      const s = (now - t0) / 1000;
-      thread.current?.setAttribute('d', threadAt(s));
-      if (s < INK_AT + 0.1) raf = requestAnimationFrame(frame);
-    };
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
-  }, [brief]);
-
   if (gone) return null;
   return (
     <div className={`loader${leaving ? ' is-leaving' : ''}${brief ? ' is-brief' : ''}`} onPointerDown={leave}>
-      <div className="loader-stage">
-        <svg ref={svg} className="signature" viewBox={`0 0 ${SIGNATURE.width} ${SIGNATURE.height}`} aria-hidden="true">
-          {SIGNATURE.glyphs.map((d, i) => (
-            <path key={i} d={d} pathLength="1" style={{ animationDelay: `${T.sign + i * T.glyphGap}s, ${INK_AT}s`, animationDuration: `${T.glyph}s, 0.5s` }} />
+      <svg ref={svg} className="entry" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+        {!brief && <path className="route" d={ROUTE_D} pathLength="1" style={{ animationDelay: `${T.route}s, ${T.ink}s`, animationDuration: `${T.routeDur}s, 0.5s` }} />}
+        <g transform={`translate(${NAME_X} ${NAME_Y}) scale(${S})`}>
+          {NAME_OUTLINE.glyphs.map((d, i) => (
+            <path key={i} className="name-glyph" d={d} pathLength="1"
+              style={{ animationDelay: `${T.glyph + i * T.glyphGap}s, ${T.ink}s`, animationDuration: `${T.glyphDur}s, 0.5s` } as CSSProperties} />
           ))}
-          {!brief && <path ref={thread} className="thread" d="" />}
-        </svg>
-        {!brief && (
-          <>
-            <p className="loader-note loader-note-1" aria-hidden="true" style={{ '--at': `${T.knot[0] + 0.5}s` } as CSSProperties}>un truc complexe</p>
-            <p className="loader-note loader-note-2" aria-hidden="true" style={{ '--at': `${T.untangle[1]}s` } as CSSProperties}>… rendu simple.</p>
-          </>
-        )}
-      </div>
+        </g>
+      </svg>
       {!brief && <button type="button" className="loader-skip" onClick={leave}>passer</button>}
       <p className="sr-only" role="status">chargement</p>
     </div>
