@@ -41,3 +41,29 @@ it('a beaucoup plus d’hôpitaux au hasard au début qu’à la fin', () => {
   const arcs = (c: string[]) => c.filter((k) => k === 'arc').length;
   expect(arcs(start.calls)).toBeGreaterThan(arcs(end.calls));
 });
+
+function traceCtx() {
+  const log: string[] = [];
+  const r = (a: unknown) => (typeof a === 'number' ? Math.round(a * 100) / 100 : typeof a === 'string' ? a : typeof a);
+  const ctx = new Proxy({} as Record<string, unknown>, {
+    get(_t, key: string) { return (...args: unknown[]) => { log.push(`${key}(${args.map(r).join(',')})`); }; },
+    set(_t, key: string, v) { log.push(`${key}=${r(v)}`); return true; },
+  });
+  return { ctx: ctx as unknown as CanvasRenderingContext2D, log };
+}
+
+it('la replay garde exactement le même rendu (non-régression bande-annonce)', () => {
+  for (const t of [0.2, 3, 8, 11.5, 13.8]) {
+    const { ctx, log } = traceCtx();
+    drawGenetic(ctx, t, 1000, 700, data);
+    expect(log.join('\n')).toMatchSnapshot(`t=${t}`);
+  }
+});
+
+it('peut afficher une génération précise, carte pleinement visible', () => {
+  const at0 = traceCtx(); drawGenetic(at0.ctx, 0, 1000, 700, data, { generation: 0 });
+  expect(at0.log.some((l) => l.startsWith('fillText(génération 0000 / 1000,'))).toBe(true);
+  expect(at0.log).not.toContain('globalAlpha=0');
+  const end = traceCtx(); drawGenetic(end.ctx, 0, 1000, 700, data, { generation: 1000 });
+  expect(end.log.some((l) => l.startsWith('fillText(meilleure solution'))).toBe(true);
+});
