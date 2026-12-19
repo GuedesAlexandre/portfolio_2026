@@ -67,6 +67,26 @@ main, .contact { position: relative; z-index: 1; }
 }
 .scene-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
+/* ---------- Du croquis à l'objet ---------- */
+.stage { --sweep: 0; position: absolute; inset: 0; }
+.stage-sweep {
+  position: absolute; top: 0; bottom: 0; left: calc(var(--sweep) * 100%); width: 2px; margin-left: -1px;
+  background: var(--accent); opacity: 0; pointer-events: none; z-index: 3; transition: opacity 0.3s;
+}
+.stage.is-object .stage-sweep { opacity: 1; }
+.stage-veil {
+  position: absolute; top: 0; bottom: 0; right: 0; left: calc(var(--sweep) * 100%); z-index: 2; pointer-events: none;
+  -webkit-backdrop-filter: grayscale(1) contrast(1.5) brightness(1.2) sepia(0.15); backdrop-filter: grayscale(1) contrast(1.5) brightness(1.2) sepia(0.15);
+}
+.stage-prompt {
+  position: absolute; left: 50%; top: 12%; z-index: 4; margin: 0; padding: 6px 12px; transform: translateX(-50%);
+  font: 500 13px / 1.4 var(--sans); letter-spacing: 0.04em; color: var(--accent); background: rgb(var(--bg-rgb) / 0.9);
+  white-space: nowrap; pointer-events: none; animation: prompt-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.stage-prompt::before { content: '↳ '; }
+@keyframes prompt-in { from { opacity: 0; translate: 0 6px; } }
+@media (prefers-reduced-motion: reduce) { .stage-prompt { animation: none; } }
+
 .project-text {
   grid-area: text; position: relative; z-index: 7; align-self: center; display: grid; justify-items: start; text-align: left;
   padding: 12vh clamp(24px, 3vw, 48px) 12vh var(--gutter);

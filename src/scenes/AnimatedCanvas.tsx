@@ -1,10 +1,16 @@
 import { useEffect, useRef } from 'react';
+import { paintReveal } from './reveal';
+import { useReveal } from './SceneStage';
 
-type Draw = (ctx: CanvasRenderingContext2D, t: number, w: number, h: number) => void;
+export type Draw = (ctx: CanvasRenderingContext2D, t: number, w: number, h: number) => void;
 
-/** Canvas plein cadre, net à toutes les tailles, qui n'anime que lorsqu'il est à l'écran. `stillAt` : image figée si mouvement réduit. */
-export function AnimatedCanvas({ draw, stillAt }: { draw: Draw; stillAt: number }) {
+/**
+ * Canvas plein cadre, net à toutes les tailles, qui n'anime que lorsqu'il est à l'écran. `stillAt` : image figée si mouvement réduit.
+ * `sketch` : la même scène au crayon, montrée à droite du trait rouge tant que la planche n'est pas révélée.
+ */
+export function AnimatedCanvas({ draw, sketch, stillAt }: { draw: Draw; sketch?: Draw; stillAt: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const { sweep } = useReveal();
   useEffect(() => {
     const canvas = ref.current!;
     const ctx = canvas.getContext?.('2d');
@@ -17,7 +23,11 @@ export function AnimatedCanvas({ draw, stillAt }: { draw: Draw; stillAt: number 
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
-    const frame = (ms: number) => { draw(ctx, still ? stillAt : ms / 1000, w, h); if (on && !still) raf = requestAnimationFrame(frame); };
+    const paint = (t: number) => {
+      if (!sketch) { draw(ctx, t, w, h); return; }
+      paintReveal(ctx, w, h, sweep.current, () => sketch(ctx, t, w, h), () => draw(ctx, t, w, h));
+    };
+    const frame = (ms: number) => { paint(still ? stillAt : ms / 1000); if (on && !still) raf = requestAnimationFrame(frame); };
     size(); frame(stillAt * 1000);
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => { size(); frame(performance.now()); }) : null;
     ro?.observe(canvas);
@@ -26,6 +36,6 @@ export function AnimatedCanvas({ draw, stillAt }: { draw: Draw; stillAt: number 
     }) : null;
     io?.observe(canvas);
     return () => { ro?.disconnect(); io?.disconnect(); cancelAnimationFrame(raf); };
-  }, [draw, stillAt]);
+  }, [draw, sketch, stillAt, sweep]);
   return <canvas ref={ref} className="scene-canvas" aria-hidden="true" />;
 }

@@ -3,10 +3,18 @@ import { AzathroScene } from '../scenes/AzathroScene';
 import { KelpScene } from '../scenes/KelpScene';
 import { CatalogueScene } from '../scenes/CatalogueScene';
 import { GeneticScene } from '../scenes/GeneticScene';
+import { SceneStage } from '../scenes/SceneStage';
 import { PROJECTS, type Project } from '../story/projects';
 import { ArrowIcon } from '../ui/ArrowIcon';
 
 const SCENES = { kelp: KelpScene, movierecom: CatalogueScene, azathro: AzathroScene, deserts: GeneticScene };
+/** L'invite qui apparaît quand la planche devient jouable. */
+const PROMPTS = {
+  kelp: 'tire un câble entre deux alvéoles',
+  movierecom: 'choisis ton envie du soir',
+  azathro: 'joue jusqu’à 5 cartes',
+  deserts: 'lance l’évolution',
+};
 
 /** Un projet = une planche : la scène occupe l'essentiel de l'écran, le texte tient dans une colonne, côté alterné. */
 function ProjectBlock({ p, index }: { p: Project; index: number }) {
@@ -14,7 +22,9 @@ function ProjectBlock({ p, index }: { p: Project; index: number }) {
   const Scene = SCENES[p.id];
   return (
     <article id={p.id} className={`project project-${p.id}${index % 2 ? ' is-flipped' : ''}`}>
-      <div className="project-painting"><Scene /></div>
+      <div className="project-painting">
+        <SceneStage prompt={PROMPTS[p.id]} label={`${p.title}, à manipuler`} veil={p.id === 'azathro'}><Scene /></SceneStage>
+      </div>
       <div className="project-text">
         <p className="project-context">
           <span className="project-index">{String(index + 1).padStart(2, '0')} / {String(PROJECTS.length).padStart(2, '0')}</span>
