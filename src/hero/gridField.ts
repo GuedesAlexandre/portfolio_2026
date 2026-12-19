@@ -55,3 +55,28 @@ export function trailBack(path: Pt[], head: Pt, length: number): Pt[] {
   }
   return out;
 }
+
+/**
+ * Un trait en mouvement : `path` finit sur la dernière intersection atteinte, `next` est la suivante, déjà choisie.
+ * La tête glisse de l'une à l'autre ; la direction est décidée une case à l'avance, donc la tête ne saute jamais.
+ */
+export type Trail = { path: Pt[]; next: Walker; t: number };
+
+export const startTrail = (w: Walker, b: Bounds, rand: () => number): Trail => ({ path: [w.at], next: stepWalker(w, b, rand), t: 0 });
+
+export function headOf(tr: Trail): Pt {
+  const a = tr.path[tr.path.length - 1], n = tr.next.at;
+  return [a[0] + (n[0] - a[0]) * tr.t, a[1] + (n[1] - a[1]) * tr.t];
+}
+
+/** Avance de `dt` secondes, à une case par `cellS` secondes. On ne garde que les dernières intersections. */
+export function advanceTrail(tr: Trail, dt: number, cellS: number, b: Bounds, rand: () => number, keep = 12): Trail {
+  let { path, next, t } = tr;
+  t += dt / cellS;
+  while (t >= 1) {
+    t -= 1;
+    path = [...path, next.at].slice(-keep);
+    next = stepWalker(next, b, rand);
+  }
+  return { path, next, t };
+}
