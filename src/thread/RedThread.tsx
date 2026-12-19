@@ -45,7 +45,7 @@ export function RedThread() {
       pts = route(readRuns());
       total = totalLength(pts);
       const host = el.parentElement!;
-      el.setAttribute('width', String(host.scrollWidth)); el.setAttribute('height', String(host.scrollHeight));
+      el.setAttribute('width', String(host.clientWidth)); el.setAttribute('height', String(host.scrollHeight));
       path.setAttribute('d', pts.length ? toD(pts) : '');
       path.setAttribute('stroke-dasharray', String(total));
       const last = pts[pts.length - 1] ?? [0, 0];
