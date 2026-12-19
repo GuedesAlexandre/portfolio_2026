@@ -15,11 +15,24 @@ const placed = chars.map((g, i) => {
   x += g.advanceWidth * scale + (chars[i + 1] ? font.getKerningValue(g, chars[i + 1]) * scale : 0);
   return { g, at };
 });
-const paths0 = placed.map(({ g, at }) => g.getPath(at, 0, SIZE));
-const boxes = paths0.map((p) => p.getBoundingBox());
-const b = { x1: Math.min(...boxes.map((q) => q.x1)), y1: Math.min(...boxes.map((q) => q.y1)), x2: Math.max(...boxes.map((q) => q.x2)), y2: Math.max(...boxes.map((q) => q.y2)) };
+// Contour calculé une fois par glyphe, à l'origine, puis décalé : opentype.js renvoie des NaN quand on retrace
+// un glyphe déjà tracé (le second « e » disparaissait).
+const atOrigin = new Map();
+const outline = (g) => { if (!atOrigin.has(g)) atOrigin.set(g, g.getPath(0, 0, SIZE).commands.map((c) => ({ ...c }))); return atOrigin.get(g); };
+const moved = (g, dx, dy) => outline(g).map((c) => {
+  const m = { type: c.type };
+  for (const k of ['x', 'y', 'x1', 'y1', 'x2', 'y2']) if (c[k] !== undefined) m[k] = c[k] + (k.startsWith('x') ? dx : dy);
+  return m;
+});
+const pts = placed.flatMap(({ g, at }) => moved(g, at, 0)).filter((c) => c.x !== undefined);
+const b = { x1: Math.min(...pts.map((c) => c.x)), y1: Math.min(...pts.map((c) => c.y)), x2: Math.max(...pts.map((c) => c.x)), y2: Math.max(...pts.map((c) => c.y)) };
 const pad = 20;
-const glyphs = placed.map(({ g, at }) => g.getPath(at - b.x1 + pad, -b.y1 + pad, SIZE).toPathData(1)).filter(Boolean);
+const f = (v) => String(Math.round(v * 10) / 10);
+const toD = (cmds) => cmds.map((c) => c.type === 'Z' ? 'Z'
+  : c.type === 'Q' ? `Q${f(c.x1)} ${f(c.y1)} ${f(c.x)} ${f(c.y)}`
+  : c.type === 'C' ? `C${f(c.x1)} ${f(c.y1)} ${f(c.x2)} ${f(c.y2)} ${f(c.x)} ${f(c.y)}`
+  : `${c.type}${f(c.x)} ${f(c.y)}`).join('');
+const glyphs = placed.map(({ g, at }) => toD(moved(g, at - b.x1 + pad, -b.y1 + pad))).filter(Boolean);
 const w = Math.ceil(b.x2 - b.x1 + pad * 2), h = Math.ceil(b.y2 - b.y1 + pad * 2);
 writeFileSync('src/loader/nameOutline.ts', `// Généré par scripts/name-outline.mjs — contours de « Alexandre » en Instrument Serif.\nexport const NAME_OUTLINE = { width: ${w}, height: ${h}, glyphs: ${JSON.stringify(glyphs)} };\n`);
 console.log(w, h, glyphs.length);
