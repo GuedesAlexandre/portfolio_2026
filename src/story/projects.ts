@@ -1,3 +1,5 @@
+import type { Note } from '../scenes/SceneStage';
+
 export type ProjectId = 'kelp' | 'movierecom' | 'azathro' | 'deserts';
 
 export interface Project {
@@ -12,6 +14,8 @@ export interface Project {
   note?: string;
   /** Dépôt public du code, affiché en lien « voir le code ». */
   repo?: string;
+  /** Cotes posées sur la scène une fois révélée (grand écran) : ce qui est construit, montré du doigt. */
+  notes: Note[];
 }
 
 export const PROJECTS: Project[] = [
@@ -29,6 +33,10 @@ export const PROJECTS: Project[] = [
     ],
     stack: ['Spring Boot', 'Fabric8', 'docker-java', 'WebSocket', 'DDD'],
     note: 'zéro ligne de YAML',
+    notes: [
+      { text: 'une alvéole = un conteneur : on choisit son image et sa configuration', at: [19, 30], label: [40, 30] },
+      { text: 'Docker ou Podman et Kubernetes pilotés pour de vrai, mis à jour en direct via WebSocket', at: [62, 79], label: [70, 70] },
+    ],
   },
   {
     id: 'movierecom',
@@ -42,6 +50,10 @@ export const PROJECTS: Project[] = [
     ],
     stack: ['Helidon SE', 'jOOQ', 'SQLite', 'Svelte', 'Qwen2.5-7B'],
     note: 'un LLM, en local',
+    notes: [
+      { text: 'pas de catalogue à faire défiler…', at: [30, 22], label: [40, 10] },
+      { text: '…une envie, et un LLM local (Qwen2.5-7B) négocie le film avec toi', at: [65, 50], label: [40, 64] },
+    ],
   },
   {
     id: 'azathro',
@@ -56,6 +68,10 @@ export const PROJECTS: Project[] = [
     ],
     stack: ['Java', 'sealed interfaces', 'records', 'Zen'],
     note: 'moteur fait maison',
+    notes: [
+      { text: 'couleurs et rangs : sealed interfaces et records', at: [40, 90], label: [56, 76] },
+      { text: 'interface en Zen, assets chargés depuis le classpath', at: [58, 26], label: [68, 42] },
+    ],
     repo: 'https://github.com/GuedesAlexandre/Azathro',
   },
   {
@@ -72,6 +88,10 @@ export const PROJECTS: Project[] = [
     ],
     stack: ['C', 'MLV', 'Python', 'GeoJSON'],
     note: '1 299 hôpitaux placés',
+    notes: [
+      { text: '34 437 communes : chacune à moins de 10 km d’un hôpital', at: [42, 30], label: [58, 10] },
+      { text: 'sélection par tournoi, 800 individus, jusqu’à 1 000 générations', at: [30, 85], label: [48, 92] },
+    ],
     repo: 'https://github.com/GuedesAlexandre/Projet_Multidisciplinaire_S2',
   },
 ];

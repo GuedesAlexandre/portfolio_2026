@@ -1,6 +1,9 @@
-import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { sectionProgress } from '../story/sectionMath';
 import { lockPhase, phaseAt, sweepAt, type Phase } from './reveal';
+
+/** Une annotation de plan : `at` est le point visé, `label` l'endroit du texte, en % de la scène. */
+export type Note = { text: string; at: [number, number]; label: [number, number] };
 
 export type Reveal = {
   phase: Phase;
@@ -17,8 +20,9 @@ const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(pre
 /**
  * Cadre commun des planches : croquis à l'arrivée, puis un trait rouge balaie la scène et la rend vivante.
  * `veil` : pour une scène en DOM (Azathro), le croquis est un voile qui désature ce qu'il couvre.
+ * `notes` : une fois la scène vivante, quelques cotes fines désignent ce qui est construit, comme sur un plan.
  */
-export function SceneStage({ label, veil = false, children }: { label: string; veil?: boolean; children: ReactNode }) {
+export function SceneStage({ label, veil = false, notes = [], children }: { label: string; veil?: boolean; notes?: Note[]; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const sweep = useRef(0);
   // Même premier rendu qu'au build (croquis) ; le mouvement réduit passe au vivant avant l'affichage.
@@ -48,10 +52,34 @@ export function SceneStage({ label, veil = false, children }: { label: string; v
 
   const value = useMemo(() => ({ phase, sweep }), [phase]);
   return (
-    <div ref={ref} className={`stage is-${phase}`} role="img" aria-label={label}>
-      <RevealContext.Provider value={value}>{children}</RevealContext.Provider>
-      {veil && phase !== 'live' && <div className="stage-veil" aria-hidden="true" />}
-      <span className="stage-sweep" aria-hidden="true" />
-    </div>
+    <>
+      <div ref={ref} className={`stage is-${phase}`} role="img" aria-label={label}>
+        <RevealContext.Provider value={value}>{children}</RevealContext.Provider>
+        {veil && phase !== 'live' && <div className="stage-veil" aria-hidden="true" />}
+        <span className="stage-sweep" aria-hidden="true" />
+      </div>
+      {notes.length > 0 && <Notes label={label} notes={notes} shown={phase === 'live'} />}
+    </>
+  );
+}
+
+/** Le texte est posé du côté opposé au point visé ; la cote part à l'horizontale puis tombe à angle droit sur sa cible. */
+function Notes({ label, notes, shown }: { label: string; notes: Note[]; shown: boolean }) {
+  return (
+    <ol className={`notes${shown ? ' is-shown' : ''}`} aria-label={`${label}, annoté`}>
+      {notes.map((n, i) => {
+        const [tx, ty] = n.at, [lx, ly] = n.label;
+        const right = lx >= tx;
+        return (
+          <li key={n.text} className="note" style={{ '--i': i } as CSSProperties}>
+            <svg className="note-leader" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <polyline points={`${lx},${ly} ${tx},${ly} ${tx},${ty}`} vectorEffect="non-scaling-stroke" />
+            </svg>
+            <span className="note-dot" style={{ left: `${tx}%`, top: `${ty}%` }} aria-hidden="true" />
+            <span className={`note-text${right ? '' : ' is-left'}`} style={{ left: `${lx}%`, top: `${ly}%` }}>{n.text}</span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

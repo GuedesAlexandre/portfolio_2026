@@ -22,6 +22,7 @@ export const Manifesto = forwardRef<HTMLElement>(function Manifesto(_, ref) {
   const [text, seen] = useInView<HTMLParagraphElement>(0.6);
   return (
     <section id="manifeste" className="manifesto" ref={ref}>
+      <span className="thread-anchor thread-margin" data-thread="" aria-hidden="true" />
       <p ref={text} className={`manifesto-text${seen ? ' is-drawn' : ''}`}>
         {mark(mark([MANIFESTO], KEEP, 'manifesto-keep'), STRIKE, 'manifesto-strike')}
       </p>

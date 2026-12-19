@@ -33,3 +33,20 @@ it('hors planche, une scène se comporte comme avant (vivante, sans balayage)', 
   render(<Probe />);
   expect(screen.getByText('live')).toBeInTheDocument();
 });
+
+const NOTES = [{ text: 'une alvéole = un conteneur', at: [15, 30] as [number, number], label: [40, 22] as [number, number] }];
+
+it('les annotations apparaissent quand la scène est révélée, lisibles par tous', () => {
+  reduce(true);
+  render(<SceneStage label="Kelp" notes={NOTES}><Probe /></SceneStage>);
+  const list = screen.getByRole('list', { name: 'Kelp, annoté' });
+  expect(list).toHaveClass('is-shown');
+  expect(screen.getByText('une alvéole = un conteneur')).toBeInTheDocument();
+});
+
+it('pas d’annotation tant que la planche est en croquis', () => {
+  reduce(false);
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ top: 2000, height: 800 } as DOMRect);
+  render(<SceneStage label="Kelp" notes={NOTES}><Probe /></SceneStage>);
+  expect(screen.getByRole('list', { name: 'Kelp, annoté' })).not.toHaveClass('is-shown');
+});

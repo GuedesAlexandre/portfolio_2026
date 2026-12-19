@@ -16,7 +16,9 @@ function ProjectBlock({ p, index }: { p: Project; index: number }) {
   return (
     <article id={p.id} className={`project project-${p.id}${index % 2 ? ' is-flipped' : ''}`}>
       <div className="project-painting">
-        <SceneStage label={`${p.title} : illustration animée`} veil={p.id === 'azathro'}><Scene /></SceneStage>
+        <SceneStage label={`${p.title} : illustration animée`} veil={p.id === 'azathro'} notes={p.notes}><Scene /></SceneStage>
+        {/* le fil rouge descend la couture entre le texte et la scène */}
+        <span className="thread-anchor thread-seam" data-thread="" aria-hidden="true" />
       </div>
       <div className="project-text">
         <p className="project-context">
@@ -49,7 +51,7 @@ function ProjectBlock({ p, index }: { p: Project; index: number }) {
 export const Projects = forwardRef<HTMLElement>(function Projects(_, ref) {
   return (
     <section id="projets" className="projects" ref={ref} aria-labelledby="projets-title">
-      <h2 id="projets-title" className="section-title">Projets</h2>
+      <h2 id="projets-title" className="section-title"><span className="plate-num" aria-hidden="true">03</span>Projets</h2>
       {PROJECTS.map((p, i) => <ProjectBlock key={p.id} p={p} index={i} />)}
     </section>
   );

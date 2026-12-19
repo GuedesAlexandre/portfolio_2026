@@ -1,6 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
 import v3Css from './styles/v3.css?raw';
-import menuCss from './styles/menu.css?raw';
 import tokensCss from './styles/tokens.css?raw';
 // oxlint-disable-next-line import/default -- import brut de Vite
 import mainSrc from './main.tsx?raw';
@@ -39,7 +38,7 @@ it('ne casse pas la page si la 3D plante', () => {
 });
 
 it('n’utilise plus la police manuscrite sur le site', () => {
-  expect([v3Css, menuCss, tokensCss].join('\n')).not.toMatch(/--hand|Homemade Apple/);
+  expect([v3Css, tokensCss].join('\n')).not.toMatch(/--hand|Homemade Apple/);
   expect(mainSrc).not.toMatch(/homemade-apple/);
 });
 
@@ -53,16 +52,25 @@ it('ne garde aucune note de marge', () => {
   expect(container.querySelector('.margin-note')).toBeNull();
 });
 
-it('la frise expose l’avancement du trait', () => {
+it('le fil rouge traverse la frise et souligne l’adresse du contact', () => {
   render(<App />);
-  expect(document.querySelector<HTMLElement>('.timeline')!.style.getPropertyValue('--trace')).toBe('0');
+  expect(document.querySelector('.timeline [data-thread]')).not.toBeNull();
+  expect(document.querySelector('.contact-address [data-thread="underline"]')).not.toBeNull();
+  expect(document.querySelector('svg.red-thread')).not.toBeNull();
 });
 
-it('le contact finit sur un trait, sans signature', () => {
+it('remplace le menu par le cartouche', () => {
   render(<App />);
-  const c = document.getElementById('contact')!;
-  expect(c.querySelector('.contact-sign')).toBeNull();
-  expect(c.querySelector('.contact-line')).not.toBeNull();
+  expect(document.querySelector('.burger')).toBeNull();
+  expect(screen.getByRole('navigation', { name: 'planches' })).toBeInTheDocument();
+});
+
+it('chaque projet passe le fil entre son texte et sa scène, et porte ses annotations', () => {
+  render(<App />);
+  for (const id of ['kelp', 'movierecom', 'azathro', 'deserts']) {
+    expect(document.querySelector(`#${id} .project-painting [data-thread]`)).not.toBeNull();
+    expect(document.querySelector(`#${id} .notes`)).not.toBeNull();
+  }
 });
 
 it('l’intro dit juste « Apprenti ingénieur logiciel. »', () => {
