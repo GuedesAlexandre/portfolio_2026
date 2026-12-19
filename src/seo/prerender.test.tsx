@@ -3,7 +3,7 @@ import { hydrateRoot } from 'react-dom/client';
 import App from '../App';
 import { renderApp } from './prerender';
 
-// Comme en vrai : au build (Node) il n'y a ni document ni WebGL ; dans le navigateur, si.
+// Comme en vrai : au build (Node) il n'y a pas de document ; le navigateur, lui, anime.
 vi.mock('../story/capabilities', () => ({ hasWebGL: () => typeof document !== 'undefined', prefersReducedMotion: () => false, isCompact: () => false }));
 
 /** Rendu « comme au build » : sans document ni window. */
@@ -12,7 +12,6 @@ function buildHtml() {
   vi.stubGlobal('window', undefined);
   try { return renderApp(); } finally { vi.unstubAllGlobals(); }
 }
-vi.mock('../particles/ParticleStage', () => ({ ParticleStage: () => null }));
 
 it('le HTML prérendu contient le contenu indexable', () => {
   const html = buildHtml();
@@ -22,7 +21,7 @@ it('le HTML prérendu contient le contenu indexable', () => {
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-it('s’hydrate sans écart avec le rendu du build, même quand le navigateur a WebGL', async () => {
+it('s’hydrate sans écart avec le rendu du build, puis s’anime dans le navigateur', async () => {
   const root = document.createElement('div');
   root.innerHTML = buildHtml();
   document.body.append(root);
@@ -31,5 +30,5 @@ it('s’hydrate sans écart avec le rendu du build, même quand le navigateur a 
   await act(async () => { hydrateRoot(root, <StrictMode><App /></StrictMode>, { onRecoverableError: (e) => errors.push(e) }); });
   spy.mockRestore();
   expect(errors).toEqual([]);
-  expect(root.querySelector('.site')).not.toHaveClass('no-3d');
+  expect(root.querySelector('.site')).not.toHaveClass('is-still');
 });

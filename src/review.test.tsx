@@ -21,10 +21,15 @@ it('scrolle jusqu’à la section demandée par le lien (#kelp)', () => {
   expect((spy.mock.contexts[0] as Element).id).toBe('kelp');
 });
 
-it('marque la page sans 3D pour libérer la place de la 3D', () => {
-  vi.spyOn(caps, 'hasWebGL').mockReturnValue(false);
+it('pose la page à plat quand le mouvement est réduit', () => {
+  vi.spyOn(caps, 'prefersReducedMotion').mockReturnValue(true);
   const { container } = render(<App />);
-  expect(container.querySelector('.site.no-3d')).not.toBeNull();
+  expect(container.querySelector('.site.is-still')).not.toBeNull();
+});
+
+it('remplace le nuage de particules par la grille vivante', () => {
+  const { container } = render(<App />);
+  expect(container.querySelector('canvas.hero-grid')).not.toBeNull();
 });
 
 it('lit le manifeste aux lecteurs d’écran', () => {

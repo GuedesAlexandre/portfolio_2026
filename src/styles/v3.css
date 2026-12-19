@@ -6,7 +6,6 @@
 .logo { font: 400 italic 30px var(--serif); text-decoration: none; }
 
 /* ---------- Canvas des particules (derrière le texte) ---------- */
-.particle-stage { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 main, .contact { position: relative; z-index: 1; }
 
 /* ---------- Étiquettes rouges (ex-notes de marge) ---------- */
@@ -21,6 +20,7 @@ main, .contact { position: relative; z-index: 1; }
 
 /* ---------- Hero ---------- */
 .hero { position: relative; min-height: 100svh; display: grid; place-content: center; justify-items: center; text-align: center; padding: 100px var(--gutter); }
+.hero-grid { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
 .hero-role {
   margin: 0 0 28px; font: 500 13px / 1.5 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); text-wrap: balance;
   position: relative; z-index: 7;
@@ -128,8 +128,8 @@ main, .contact { position: relative; z-index: 1; }
 .contact-foot { margin: 0; font-size: 13px; color: var(--dim); }
 
 /* ---------- Écrans bas, sans 3D, mobile ---------- */
-.no-3d .manifesto { min-height: 0; }
-.no-3d .manifesto-sticky { position: static; height: auto; min-height: 0; padding-block: 14vh 4vh; }
+.is-still .manifesto { min-height: 0; }
+.is-still .manifesto-sticky { position: static; height: auto; min-height: 0; padding-block: 14vh 4vh; }
 @media (max-height: 600px) {
   .manifesto { min-height: 0; }
   .manifesto-sticky { position: static; height: auto; min-height: 0; padding-block: 12vh 4vh; }
