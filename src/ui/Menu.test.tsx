@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { Menu } from './Menu';
+import { formatRevision, Menu } from './Menu';
 
 it('s’ouvre au clic et donne la main au premier lien', async () => {
   render(<Menu />);
@@ -43,4 +43,9 @@ it('se ferme quand on choisit une section', async () => {
   await userEvent.click(burger);
   await userEvent.click(screen.getByRole('link', { name: /parcours/i }));
   expect(burger).toHaveAttribute('aria-expanded', 'false');
+});
+
+it('formate la révision du site : commit court et date', () => {
+  expect(formatRevision('9f2e0823abcd', '2026-12-19T21:10:00Z')).toBe('rév. 9f2e082 · 19.12.2026');
+  expect(formatRevision('', '')).toBe('rév. locale');
 });

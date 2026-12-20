@@ -31,3 +31,25 @@ it('trace des alvéoles une fois les conteneurs créés', () => {
   const count = (c: string[]) => c.filter((k) => k === 'closePath').length;
   expect(count(later.calls)).toBeGreaterThan(count(early.calls));
 });
+
+/** Journal complet : appels avec arguments arrondis et affectations de style, pour verrouiller le rendu de la bande-annonce. */
+function traceCtx() {
+  const log: string[] = [];
+  const r = (a: unknown) => (typeof a === 'number' ? Math.round(a * 100) / 100 : typeof a === 'string' ? a : typeof a);
+  const ctx = new Proxy({} as Record<string, unknown>, {
+    get(_t, key: string) {
+      if (key === 'measureText') return (s: string) => ({ width: s.length * 7 });
+      return (...args: unknown[]) => { log.push(`${key}(${args.map(r).join(',')})`); };
+    },
+    set(_t, key: string, v) { log.push(`${key}=${r(v)}`); return true; },
+  });
+  return { ctx: ctx as unknown as CanvasRenderingContext2D, log };
+}
+
+it('la replay garde exactement le même rendu (non-régression bande-annonce)', () => {
+  for (const [t, w, h] of [[2, 1440, 900], [4.5, 1440, 900], [9.3, 1440, 900], [12, 390, 560], [15, 1000, 700]]) {
+    const { ctx, log } = traceCtx();
+    drawKelp(ctx, t, w, h);
+    expect(log.join('\n')).toMatchSnapshot(`t=${t} ${w}x${h}`);
+  }
+});

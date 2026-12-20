@@ -1,9 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { decodeCommunes, drawGenetic, type GeneticData } from './geneticScene';
+import { paintReveal } from './reveal';
+import { useReveal } from './SceneStage';
+import { GENETIC_SKETCH } from './sketchPalettes';
 
 /** Fond du projet « Déserts médicaux » : l'algo génétique sur la vraie carte de France. Données chargées à l'approche. */
 export function GeneticScene() {
   const ref = useRef<HTMLCanvasElement>(null);
+  const { sweep } = useReveal();
   useEffect(() => {
     const canvas = ref.current!;
     const ctx = canvas.getContext?.('2d');
@@ -17,7 +21,10 @@ export function GeneticScene() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     const frame = (ms: number) => {
-      if (data) drawGenetic(ctx, still ? 12 : ms / 1000, w, h, data);
+      if (data) {
+        const d = data, t = still ? 12 : ms / 1000;
+        paintReveal(ctx, w, h, sweep.current, () => drawGenetic(ctx, t, w, h, d, { palette: GENETIC_SKETCH }), () => drawGenetic(ctx, t, w, h, d));
+      }
       if (on && !still) raf = requestAnimationFrame(frame);
     };
     const load = () => {
@@ -39,6 +46,6 @@ export function GeneticScene() {
     }, { rootMargin: '50% 0px' });
     io.observe(canvas);
     return () => { ro.disconnect(); io.disconnect(); cancelAnimationFrame(raf); };
-  }, []);
+  }, [sweep]);
   return <canvas ref={ref} className="scene-canvas" aria-hidden="true" />;
 }

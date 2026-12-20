@@ -3,6 +3,7 @@ import { AzathroScene } from '../scenes/AzathroScene';
 import { KelpScene } from '../scenes/KelpScene';
 import { CatalogueScene } from '../scenes/CatalogueScene';
 import { GeneticScene } from '../scenes/GeneticScene';
+import { SceneStage } from '../scenes/SceneStage';
 import { PROJECTS, type Project } from '../story/projects';
 import { ArrowIcon } from '../ui/ArrowIcon';
 
@@ -14,14 +15,18 @@ function ProjectBlock({ p, index }: { p: Project; index: number }) {
   const Scene = SCENES[p.id];
   return (
     <article id={p.id} className={`project project-${p.id}${index % 2 ? ' is-flipped' : ''}`}>
-      <div className="project-painting"><Scene /></div>
+      <div className="project-painting">
+        <SceneStage label={`${p.title} : illustration animée`} veil={p.id === 'azathro'} notes={p.notes}><Scene /></SceneStage>
+        {/* le fil rouge descend la couture entre le texte et la scène */}
+        <span className="thread-anchor thread-seam" data-thread="" aria-hidden="true" />
+      </div>
       <div className="project-text">
         <p className="project-context">
           <span className="project-index">{String(index + 1).padStart(2, '0')} / {String(PROJECTS.length).padStart(2, '0')}</span>
           {p.context}
         </p>
         <h3 className="project-title">{p.title}</h3>
-        {p.note && <p className="margin-note project-note" aria-hidden="true">{p.note}</p>}
+        {p.note && <p className="tag project-tag">↳ {p.note}</p>}
         <p className="project-role"><span>mon rôle</span> {p.role}</p>
         <p className="project-summary">{p.summary}</p>
         <ul className="project-stack" aria-label="stack">{p.stack.map((s) => <li key={s}>{s}</li>)}</ul>
@@ -46,7 +51,7 @@ function ProjectBlock({ p, index }: { p: Project; index: number }) {
 export const Projects = forwardRef<HTMLElement>(function Projects(_, ref) {
   return (
     <section id="projets" className="projects" ref={ref} aria-labelledby="projets-title">
-      <h2 id="projets-title" className="section-title">Projets</h2>
+      <h2 id="projets-title" className="section-title"><span className="plate-num" aria-hidden="true">03</span>Projets</h2>
       {PROJECTS.map((p, i) => <ProjectBlock key={p.id} p={p} index={i} />)}
     </section>
   );

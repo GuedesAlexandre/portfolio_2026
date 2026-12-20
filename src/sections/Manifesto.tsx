@@ -1,31 +1,31 @@
-import { forwardRef, useEffect, useState } from 'react';
+import { forwardRef, type ReactNode } from 'react';
 import { MANIFESTO } from '../story/about';
-import { litWords, stickyProgress } from '../story/sectionMath';
+import { useInView } from '../ui/useInView';
 
-const WORDS = MANIFESTO.split(' ');
+const KEEP = 'encore utiles demain';
+const STRIKE = 'briller le temps d’une démo';
 
-/** La phrase s'éclaire mot à mot au fil du scroll. */
+/** Entoure la première occurrence de `part` dans `text` (si elle y est) d'un span de classe `cls`. */
+function mark(text: ReactNode[], part: string, cls: string): ReactNode[] {
+  return text.flatMap((chunk) => {
+    if (typeof chunk !== 'string' || !chunk.includes(part)) return [chunk];
+    const [before, ...rest] = chunk.split(part);
+    return [before, <span key={cls} className={cls}>{part}</span>, rest.join(part)];
+  });
+}
+
+/**
+ * Le manifeste : la phrase se lit d'un coup, en défilant normalement. À son arrivée, le trait rouge du site
+ * souligne ce qui compte et barre ce qu'on refuse.
+ */
 export const Manifesto = forwardRef<HTMLElement>(function Manifesto(_, ref) {
-  const [lit, setLit] = useState(WORDS.length);
-  useEffect(() => {
-    const el = (ref as React.RefObject<HTMLElement>).current;
-    if (!el || matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const read = () => {
-      // Les mots s'allument pendant que la phrase est collée à l'écran, pas pendant qu'elle arrive.
-      setLit(litWords(stickyProgress(el.getBoundingClientRect(), innerHeight), WORDS.length));
-    };
-    read();
-    addEventListener('scroll', read, { passive: true });
-    return () => removeEventListener('scroll', read);
-  }, [ref]);
+  const [text, seen] = useInView<HTMLParagraphElement>(0.6);
   return (
     <section id="manifeste" className="manifesto" ref={ref}>
-      <div className="manifesto-sticky">
-        <p className="manifesto-text">
-          <span className="sr-only">{MANIFESTO}</span>
-          {WORDS.map((w, i) => <span key={i} aria-hidden="true" className={i < lit ? 'is-lit' : undefined}>{w} </span>)}
-        </p>
-      </div>
+      <span className="thread-anchor thread-margin" data-thread="" aria-hidden="true" />
+      <p ref={text} className={`manifesto-text${seen ? ' is-drawn' : ''}`}>
+        {mark(mark([MANIFESTO], KEEP, 'manifesto-keep'), STRIKE, 'manifesto-strike')}
+      </p>
     </section>
   );
 });

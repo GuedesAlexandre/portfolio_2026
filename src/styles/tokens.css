@@ -7,8 +7,10 @@
   --accent: #cf2a25;
   --serif: 'Instrument Serif', 'Times New Roman', serif;
   --sans: 'Hanken Grotesk', system-ui, sans-serif;
-  --hand: 'Homemade Apple', cursive;
-  --gutter: clamp(16px, 4vw, 64px);
+  --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --gutter: clamp(28px, 4vw, 64px);
+  /* le fil rouge court dans la marge, à --gutter ; le texte des planches commence --indent plus loin */
+  --indent: 44px;
   color-scheme: light;
 }
 * { box-sizing: border-box; }

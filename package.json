@@ -19,18 +19,16 @@
     "@fontsource/hanken-grotesk": "^5.3.0",
     "@fontsource/homemade-apple": "^5.3.0",
     "@fontsource/instrument-serif": "^5.3.0",
-    "@react-three/fiber": "^9.8.2",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "three": "^0.187.0"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.9",
+    "@types/node": "^22.20.8",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.3.0",
     "jsdom": "^31.0.0",
     "opentype.js": "^2.0.0",

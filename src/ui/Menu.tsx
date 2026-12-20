@@ -3,6 +3,18 @@ import { CONTACT } from '../story/about';
 import { PROJECTS } from '../story/projects';
 import '../styles/menu.css';
 
+declare const SITE_REVISION: string;
+declare const SITE_REVISED_AT: string;
+
+const two = (n: number) => String(n).padStart(2, '0');
+
+/** « rév. 9f2e082 · 19.12.2026 » : le commit mis en ligne et sa date. */
+export function formatRevision(sha: string, at: string): string {
+  const d = new Date(at);
+  const date = Number.isNaN(d.getTime()) ? '' : ` · ${two(d.getUTCDate())}.${two(d.getUTCMonth() + 1)}.${d.getUTCFullYear()}`;
+  return `rév. ${sha ? sha.slice(0, 7) : 'locale'}${date}`;
+}
+
 const ITEMS = [
   { href: '#intro', label: 'accueil', meta: 'Alexandre' },
   { href: '#manifeste', label: 'manifeste', meta: 'ce que je fais' },
@@ -22,14 +34,7 @@ function currentAnchor() {
   return here;
 }
 
-/** Trait de plume rouge, tracé sous le mot survolé (comme la signature du loader). */
-const Stroke = () => (
-  <svg className="menu-stroke" viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M3 9.5c22-3.4 47-5.2 76-4.6 31 .6 57 2.6 82 1.9 13-.4 24-1.7 36-3.6" pathLength="1" />
-  </svg>
-);
-
-/** Le sommaire du carnet : papier quadrillé, marge rouge, entrées en serif, annotations à la main. */
+/** Le sommaire : les cinq planches, numérotées comme dans la page ; la marge rouge est le fil, un point marque où l'on est. */
 export function Menu() {
   const [open, setOpen] = useState(false);
   const [here, setHere] = useState('intro');
@@ -88,26 +93,18 @@ export function Menu() {
         <div className="menu-head">
           <p className="menu-title" aria-hidden="true">sommaire</p>
           <button type="button" className="menu-close" aria-label="fermer le menu" onClick={() => setOpen(false)}>
-            <span className="menu-close-word" aria-hidden="true">fermer</span>
-            <svg viewBox="0 0 32 32" aria-hidden="true">
-              <path d="M6 7c6 5 13 12 20 19" pathLength="1" />
-              <path d="M25 6c-5 6-12 13-19 20" pathLength="1" />
-            </svg>
+            fermer <span aria-hidden="true">×</span>
           </button>
         </div>
-        <p className="menu-note" aria-hidden="true">on va où ?</p>
         <ol className="menu-list">
           {ITEMS.map((it, i) => {
             const isHere = it.href === `#${here}` || (it.href === '#projets' && inProjects);
             return (
               <li key={it.href} className="menu-item" style={{ '--i': i } as CSSProperties}>
                 <a href={it.href} onClick={go} aria-current={isHere ? 'location' : undefined}>
-                  <span className="menu-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="menu-label">
-                    {it.label}
-                    <Stroke />
-                    {isHere && <span className="menu-here" aria-hidden="true">← ici</span>}
-                  </span>
+                  <span className="menu-num" aria-hidden="true">{two(i + 1)}</span>
+                  {isHere && <span className="menu-here" aria-hidden="true" />}
+                  <span className="menu-label">{it.label}</span>
                   <span className="menu-leader" aria-hidden="true" />
                   <span className="menu-meta">{it.meta}</span>
                 </a>
@@ -130,6 +127,7 @@ export function Menu() {
         <p className="menu-foot">
           <a className="menu-email" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
           {CONTACT.links.map((l) => <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>)}
+          <span className="menu-rev">{formatRevision(SITE_REVISION, SITE_REVISED_AT)}</span>
         </p>
       </div>
     </>
