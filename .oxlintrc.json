@@ -11,7 +11,7 @@
     "react/react-in-jsx-scope": "off",
 
     // Règles du React Compiler, que le projet n'utilise pas : elles signalent des mutations
-    // de refs et d'uniforms three.js voulues (le motif standard de react-three-fiber).
+    // de refs voulues (les canvas lisent l'avancement à chaque image, sans re-render).
     "react/immutability": "off",
     "react/set-state-in-effect": "off",
     "react/preserve-manual-memoization": "off",
@@ -23,5 +23,5 @@
     "vitest/require-mock-type-parameters": "off"
   },
   "env": { "browser": true, "node": true, "es2024": true },
-  "ignorePatterns": ["dist/**", "trailer/out/**", "**/node_modules/**"]
+  "ignorePatterns": ["dist/**", "test-results/**", "**/node_modules/**"]
 }

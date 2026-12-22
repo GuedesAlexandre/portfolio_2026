@@ -1,4 +1,6 @@
+import { rnd } from '../lib/random';
 import { GENERATIONS, LOOP, convergenceAt, generationAt, mutationRateAt } from './geneticTimeline';
+import { layerCache } from './layerCache';
 
 /** Données réelles du projet (scripts/genetique-data.mjs) : contour, communes, meilleure solution. */
 export type GeneticData = {
@@ -9,9 +11,9 @@ export type GeneticData = {
 };
 
 export type GeneticPalette = { ink: string; accent: string; dim: string; bg: string; outline: string; land: string; commune: string };
-/** Palette du site (papier clair). La bande-annonce passe la sienne, sombre. */
+/** Palette du site (papier clair). */
 export const GENETIC_LIGHT: GeneticPalette = {
-  ink: '#161513', accent: '#cf2a25', dim: '#716b62', bg: '#f3efe7',
+  ink: '#161513', accent: '#c12420', dim: '#686259', bg: '#f3efe7',
   outline: 'rgba(22,21,19,0.32)', land: 'rgba(22,21,19,0.025)', commune: 'rgba(22,21,19,0.2)',
 };
 
@@ -22,7 +24,6 @@ export const GENETIC_BOARD: GeneticLayout = { fitH: 0.8, fitW: 0.86, centerX: (w
 
 export type GeneticOptions = { palette?: GeneticPalette; layout?: GeneticLayout };
 const RANDOM_START = 2000; // nb_hop de la config : taille max d'un individu au départ
-const rnd = (i: number) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
 export function decodeCommunes(b64: string): Float32Array {
   const bin = atob(b64);
@@ -31,7 +32,7 @@ export function decodeCommunes(b64: string): Float32Array {
   return out;
 }
 
-let cache: { key: string; canvas: HTMLCanvasElement } | null = null;
+const mapLayer = layerCache();
 
 export function drawGenetic(c: CanvasRenderingContext2D, t: number, w: number, h: number, d: GeneticData, opts: GeneticOptions = {}) {
   const pal = opts.palette ?? GENETIC_LIGHT, layout = opts.layout ?? GENETIC_BOARD;
@@ -50,23 +51,16 @@ export function drawGenetic(c: CanvasRenderingContext2D, t: number, w: number, h
   c.fillStyle = pal.bg; c.fillRect(0, 0, w, h);
 
   // Contour + 34 437 communes, dessinés une fois par taille, palette et cadrage.
-  const key = `${w}x${h}|${pal.outline}|${pal.land}|${pal.commune}|${scale}|${ox}`;
-  if (typeof document !== 'undefined' && cache?.key !== key) {
-    const off = document.createElement('canvas'); off.width = w; off.height = h;
-    const oc = off.getContext('2d');
-    if (oc) {
-      oc.strokeStyle = pal.outline; oc.lineWidth = 1; oc.fillStyle = pal.land;
-      for (const ring of d.outline) {
-        oc.beginPath();
-        for (let i = 0; i < ring.length; i += 2) oc.lineTo(X(ring[i]), Y(ring[i + 1]));
-        oc.closePath(); oc.fill(); oc.stroke();
-      }
-      oc.fillStyle = pal.commune;
-      for (let i = 0; i < d.communes.length; i += 2) oc.fillRect(X(d.communes[i]), Y(d.communes[i + 1]), 1, 1);
-      cache = { key, canvas: off };
+  mapLayer(c, `${pal.outline}|${pal.land}|${pal.commune}|${scale}|${ox}`, w, h, (m) => {
+    m.strokeStyle = pal.outline; m.lineWidth = 1; m.fillStyle = pal.land;
+    for (const ring of d.outline) {
+      m.beginPath();
+      for (let i = 0; i < ring.length; i += 2) m.lineTo(X(ring[i]), Y(ring[i + 1]));
+      m.closePath(); m.fill(); m.stroke();
     }
-  }
-  if (cache?.key === key) c.drawImage(cache.canvas, 0, 0);
+    m.fillStyle = pal.commune;
+    for (let i = 0; i < d.communes.length; i += 2) m.fillRect(X(d.communes[i]), Y(d.communes[i + 1]), 1, 1);
+  });
 
   c.globalAlpha = fade;
   const r10 = Math.max(1.5, d.km10 * scale);

@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { prefersReducedMotion } from '../lib/motion';
 import { gridRoute, type Pt } from './gridRoute';
 import { NAME_OUTLINE } from './nameOutline';
 
 /**
  * L'entrée, en secondes : un trait rouge part du bord, suit la grille du papier à angles droits jusqu'au nom,
  * puis en trace les contours lettre par lettre ; les lettres prennent l'encre et le trait s'efface.
- * Tout est en CSS : l'animation tourne dès le HTML prérendu, avant même que React s'hydrate.
+ * Tout est en CSS : l'animation tourne dès le HTML prérendu, avant même que React s'hydrate. Si le script ne se charge
+ * jamais, le CSS retire l'entrée tout seul (voir `loader-timeout` dans loader.css).
  */
 const T = { route: 0.2, routeDur: 1.0, glyph: 1.15, glyphGap: 0.09, glyphDur: 0.5, ink: 2.05 } as const;
 export const STORY_MS = Math.round((T.ink + 0.55) * 1000);
@@ -22,8 +24,6 @@ const SEEN = 'carnet-intro-vu';
 
 const seenBefore = () => { try { return sessionStorage.getItem(SEEN) === '1'; } catch { return false; } };
 const markSeen = () => { try { sessionStorage.setItem(SEEN, '1'); } catch { /* navigation privée : on rejouera */ } };
-const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 /** Quand l'histoire a commencé (temps de `performance.now()`) : les animations CSS partent avant l'hydratation. */
 function storyStart(svg: SVGSVGElement | null): number {
   const t = svg?.querySelector('path')?.getAnimations?.()[0]?.startTime;
@@ -36,7 +36,7 @@ export function Loader({ whenReady, onDone, minMs = STORY_MS, maxMs = 4000 }: {
 }) {
   // Même premier rendu qu'au build (histoire complète) ; la version courte est choisie avant l'affichage.
   const [brief, setBrief] = useState(false);
-  useLayoutEffect(() => { if (seenBefore() || reducedMotion()) setBrief(true); }, []);
+  const root = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const [leaving, setLeaving] = useState(false);
   const [gone, setGone] = useState(false);
@@ -52,6 +52,23 @@ export function Loader({ whenReady, onDone, minMs = STORY_MS, maxMs = 4000 }: {
     setTimeout(() => setGone(true), 750);
   }, [onDone]);
 
+  useLayoutEffect(() => {
+    // Un lien direct (#kelp) mène à sa section, sans repasser par l'entrée.
+    if (location.hash.length > 1) { left.current = true; setGone(true); onDone(); return; }
+    if (seenBefore() || prefersReducedMotion()) setBrief(true);
+  }, [onDone]);
+
+  // Tant que l'entrée couvre la page, le clavier n'atteint rien derrière elle ; Échap la passe, comme un clic.
+  const covering = !leaving && !gone;
+  useEffect(() => {
+    if (!covering) return;
+    const behind = [...root.current!.parentElement!.children].filter((el) => el !== root.current && !el.hasAttribute('inert'));
+    for (const el of behind) el.setAttribute('inert', '');
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') leave(); };
+    addEventListener('keydown', onKey);
+    return () => { for (const el of behind) el.removeAttribute('inert'); removeEventListener('keydown', onKey); };
+  }, [covering, leave]);
+
   useEffect(() => {
     let alive = true;
     const elapsed = performance.now() - storyStart(svg.current);
@@ -63,7 +80,7 @@ export function Loader({ whenReady, onDone, minMs = STORY_MS, maxMs = 4000 }: {
 
   if (gone) return null;
   return (
-    <div className={`loader${leaving ? ' is-leaving' : ''}${brief ? ' is-brief' : ''}`} onPointerDown={leave}>
+    <div ref={root} className={`loader${leaving ? ' is-leaving' : ''}${brief ? ' is-brief' : ''}`} onPointerDown={leave}>
       <svg ref={svg} className="entry" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
         {!brief && <path className="route" d={ROUTE_D} pathLength="1" style={{ animationDelay: `${T.route}s, ${T.ink}s`, animationDuration: `${T.routeDur}s, 0.5s` }} />}
         <g transform={`translate(${NAME_X} ${NAME_Y}) scale(${S})`}>

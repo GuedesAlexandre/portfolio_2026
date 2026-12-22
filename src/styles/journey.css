@@ -1,0 +1,39 @@
+/* ---------- Parcours : frise à l'encre, puis deux fiches ---------- */
+.journey { position: relative; padding: 18vh var(--gutter) 12vh; }
+.timeline { position: relative; list-style: none; margin: 10vh auto 5vh; padding: 0; max-width: 980px; display: grid; gap: 56px; }
+/* le rail à l'encre pâle ; le fil rouge le parcourt (voir .thread-rail) */
+.timeline::before { content: ''; position: absolute; left: calc(38% + 28px); top: 6px; bottom: 6px; width: 1.5px; margin-left: -0.75px; background: rgb(var(--ink-rgb) / 0.18); }
+.timeline li { display: grid; grid-template-columns: 38% 56px 1fr; align-items: baseline; }
+.timeline-when { text-align: right; font: 400 italic clamp(28px, 3vw, 44px) / 1 var(--serif); }
+.timeline-dot {
+  justify-self: center; width: 13px; height: 13px; border-radius: 50%; background: var(--bg); border: 1.5px solid var(--ink); position: relative; z-index: 1;
+  transform: scale(0); transition: transform 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) calc(0.5s + var(--i) * 0.35s), background 0.25s, border-color 0.25s;
+}
+.timeline.is-drawn .timeline-dot { transform: none; }
+.timeline li.is-lit .timeline-dot { background: var(--accent); border-color: var(--accent); }
+.timeline li.is-lit .timeline-what strong { color: var(--ink); }
+.timeline-what { display: grid; gap: 4px; max-width: 44ch; color: var(--dim); }
+.timeline-what strong { font-weight: 500; color: var(--ink); }
+.journey-tag { display: grid; grid-template-columns: 38% 56px 1fr; max-width: 980px; margin: 0 auto 14vh; }
+.journey-tag span { grid-column: 3; }
+
+.sheets { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px 72px; max-width: 980px; margin: 0 auto; }
+.sheet-title { margin: 0 0 14px; font: 400 italic 26px var(--serif); }
+.sheet dl { margin: 0; display: grid; gap: 12px; }
+.sheet dl div { display: grid; grid-template-columns: auto minmax(20px, 1fr) auto; align-items: baseline; gap: 12px; }
+.sheet dl div::after { content: ''; grid-column: 2; grid-row: 1; border-bottom: 1.5px dotted rgb(var(--ink-rgb) / 0.25); transform: translateY(-4px); }
+.sheet dt { grid-column: 1; color: var(--dim); font-size: 14px; }
+.sheet dd { grid-column: 3; margin: 0; text-align: right; }
+
+@media (max-width: 767px) {
+  .thread-rail { left: 6px; }
+  .journey-tag { grid-template-columns: 14px 18px 1fr; }
+  .timeline { gap: 36px; }
+  .timeline::before { left: 6px; }
+  .timeline li { grid-template-columns: 14px 1fr; column-gap: 18px; row-gap: 6px; }
+  .timeline-when { grid-column: 2; text-align: left; font-size: 28px; }
+  .timeline-dot { grid-column: 1; grid-row: 1; align-self: center; }
+  .timeline-what { grid-column: 2; }
+  .sheets { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { .timeline-dot { transition: none; } }

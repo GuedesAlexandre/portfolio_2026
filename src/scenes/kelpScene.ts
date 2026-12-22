@@ -1,10 +1,11 @@
 import { LOOP, eventsUntil } from './kelpTimeline';
+import { layerCache } from './layerCache';
 
 /** Rejoue une session Kelp : alvéoles en nid d'abeille, câbles tirés, namespaces, cluster, load balancer. */
 export type KelpPalette = { ink: string; accent: string; dim: string; cell: string; bg: string; grid: string; kelp: string; lbUp: string };
-/** Palette du site (papier clair). La bande-annonce passe la sienne, sombre. */
+/** Palette du site (papier clair). */
 export const KELP_LIGHT: KelpPalette = {
-  ink: '#161513', accent: '#cf2a25', dim: '#716b62', cell: '#fbf9f4', bg: '#f3efe7',
+  ink: '#161513', accent: '#c12420', dim: '#686259', cell: '#fbf9f4', bg: '#f3efe7',
   grid: 'rgba(22,21,19,0.06)', kelp: '#e2dccf', lbUp: '#2f8a3e',
 };
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
@@ -33,7 +34,7 @@ const NAMESPACES = [
   { id: 'ns-jobs', from: 7.4, members: [{ id: 'worker', at: 7.4 }, { id: 'redis', at: 7.4 }] },
 ];
 
-let gridCache: { w: number; h: number; r: number; stroke: string; canvas: HTMLCanvasElement } | null = null;
+const gridLayer = layerCache();
 
 function hexPath(c: CanvasRenderingContext2D, x: number, y: number, r: number) {
   c.beginPath();
@@ -50,26 +51,28 @@ function snap(x: number, y: number, r: number) {
 }
 
 function grid(c: CanvasRenderingContext2D, w: number, h: number, r: number, stroke: string) {
-  if (typeof document === 'undefined') return;
-  if (!gridCache || gridCache.w !== w || gridCache.h !== h || gridCache.r !== r || gridCache.stroke !== stroke) {
-    const g = document.createElement('canvas'); g.width = w; g.height = h;
-    const gc = g.getContext('2d');
-    if (!gc) return;
-    gc.strokeStyle = stroke; gc.lineWidth = 1;
+  gridLayer(c, `${r}|${stroke}`, w, h, (g) => {
+    g.strokeStyle = stroke; g.lineWidth = 1;
     const cw = Math.sqrt(3) * r;
     for (let row = -1; row * 1.5 * r < h + r; row++) for (let col = -1; col * cw < w + cw; col++) {
-      hexPath(gc, col * cw + (row % 2 ? cw / 2 : 0), row * 1.5 * r, r - 1); gc.stroke();
+      hexPath(g, col * cw + (row % 2 ? cw / 2 : 0), row * 1.5 * r, r - 1); g.stroke();
     }
-    gridCache = { w, h, r, stroke, canvas: g };
-  }
-  c.drawImage(gridCache.canvas, 0, 0);
+  });
+}
+
+const cellRadius = (w: number, h: number) => Math.max(20, Math.min(50, Math.min(w, h) * 0.055));
+
+/** Bord droit de l'alvéole nginx, en % de la scène : la grille aimante les alvéoles, donc la cote ne peut pas être fixe. */
+export function nginxEdge(w: number, h: number): [number, number] {
+  const r = cellRadius(w, h), { x, y } = snap(NODES[0].fx * w, NODES[0].fy * h, r);
+  return [((x + r * 0.82) / w) * 100, (y / h) * 100];
 }
 
 export function drawKelp(c: CanvasRenderingContext2D, t: number, w: number, h: number, pal: KelpPalette = KELP_LIGHT) {
   const { ink: INK, accent: ACCENT, dim: DIM, cell: CELL, bg: BG } = pal;
   const local = ((t % LOOP) + LOOP) % LOOP;
   const fade = 1 - smooth((local - 14.6) / 1.2);
-  const r = Math.max(20, Math.min(50, Math.min(w, h) * 0.055));
+  const r = cellRadius(w, h);
   const pos = Object.fromEntries(NODES.map((n) => [n.id, snap(n.fx * w, n.fy * h, r)]));
 
   c.globalAlpha = 1;

@@ -1,4 +1,5 @@
-import { drawKelp } from './kelpScene';
+import { drawKelp, nginxEdge } from './kelpScene';
+import { traceCtx } from '../test/traceCtx';
 
 /** Contexte 2D factice : enregistre les appels et refuse toute coordonnée invalide. */
 function fakeCtx() {
@@ -32,24 +33,18 @@ it('trace des alvéoles une fois les conteneurs créés', () => {
   expect(count(later.calls)).toBeGreaterThan(count(early.calls));
 });
 
-/** Journal complet : appels avec arguments arrondis et affectations de style, pour verrouiller le rendu de la bande-annonce. */
-function traceCtx() {
-  const log: string[] = [];
-  const r = (a: unknown) => (typeof a === 'number' ? Math.round(a * 100) / 100 : typeof a === 'string' ? a : typeof a);
-  const ctx = new Proxy({} as Record<string, unknown>, {
-    get(_t, key: string) {
-      if (key === 'measureText') return (s: string) => ({ width: s.length * 7 });
-      return (...args: unknown[]) => { log.push(`${key}(${args.map(r).join(',')})`); };
-    },
-    set(_t, key: string, v) { log.push(`${key}=${r(v)}`); return true; },
-  });
-  return { ctx: ctx as unknown as CanvasRenderingContext2D, log };
-}
-
-it('la replay garde exactement le même rendu (non-régression bande-annonce)', () => {
+it('garde le même rendu', () => {
   for (const [t, w, h] of [[2, 1440, 900], [4.5, 1440, 900], [9.3, 1440, 900], [12, 390, 560], [15, 1000, 700]]) {
-    const { ctx, log } = traceCtx();
+    const { ctx, digest } = traceCtx();
     drawKelp(ctx, t, w, h);
-    expect(log.join('\n')).toMatchSnapshot(`t=${t} ${w}x${h}`);
+    expect(digest()).toMatchSnapshot(`t=${t} ${w}x${h}`);
+  }
+});
+
+it('la cote « une alvéole » suit nginx à toutes les tailles', () => {
+  for (const [w, h] of [[597, 768], [840, 900], [1120, 1080]]) {
+    const [x, y] = nginxEdge(w, h);
+    expect(x).toBeGreaterThan(15); expect(x).toBeLessThan(30);
+    expect(y).toBeGreaterThan(24); expect(y).toBeLessThan(36);
   }
 });

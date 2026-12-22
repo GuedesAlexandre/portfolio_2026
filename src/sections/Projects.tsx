@@ -31,7 +31,7 @@ function ProjectBlock({ p, index }: { p: Project; index: number }) {
         <p className="project-summary">{p.summary}</p>
         <ul className="project-stack" aria-label="stack">{p.stack.map((s) => <li key={s}>{s}</li>)}</ul>
         <div className="project-actions">
-          <button type="button" className="more" aria-expanded={open} aria-controls={`${p.id}-details`} onClick={() => setOpen((o) => !o)}>
+          <button type="button" className="more" aria-expanded={open} aria-controls={`${p.id}-details`} aria-label={`${open ? 'replier' : 'lire la suite'} : ${p.title}`} onClick={() => setOpen((o) => !o)}>
             {open ? 'replier' : 'lire la suite'}
           </button>
           {p.repo && (

@@ -1,4 +1,5 @@
 import { useEffect, type CSSProperties } from 'react';
+import { prefersReducedMotion } from '../lib/motion';
 import { INVENTORY, JOURNEY, STACK } from '../story/about';
 import { PEN } from '../thread/threadPath';
 import { useInView } from '../ui/useInView';
@@ -15,7 +16,7 @@ export function Journey() {
   useEffect(() => {
     const ol = ref.current;
     if (!ol) return;
-    const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = prefersReducedMotion();
     let raf = 0;
     const read = () => {
       raf = 0;

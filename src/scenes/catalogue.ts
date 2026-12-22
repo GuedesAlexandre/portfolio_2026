@@ -1,3 +1,5 @@
+import { rnd } from '../lib/random';
+
 /** « Le catalogue qui s'éteint » : de toutes les affiches, il n'en reste qu'une, le film du soir. */
 export const LOOP = 12;
 export const ROWS = 5;
@@ -6,7 +8,6 @@ export const POSTERS = ROWS * COLS;
 /** Le film du soir : 3e rangée, vers la droite (le texte du projet occupe le centre). */
 export const CHOSEN = 2 * COLS + 11;
 
-export const rnd = (i: number) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
 /** Instant où l'affiche i s'éteint (entre 2 s et 7,6 s). */

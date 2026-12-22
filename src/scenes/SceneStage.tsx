@@ -1,9 +1,11 @@
-import { createContext, useContext, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { prefersReducedMotion } from '../lib/motion';
 import { sectionProgress } from '../story/sectionMath';
 import { lockPhase, phaseAt, sweepAt, type Phase } from './reveal';
 
-/** Une annotation de plan : `at` est le point visé, `label` l'endroit du texte, en % de la scène. */
-export type Note = { text: string; at: [number, number]; label: [number, number] };
+/** Une annotation de plan : `at` est le point visé (fixe, ou calculé selon la taille de la scène), `label` l'endroit du texte, en % de la scène. */
+type Place = [number, number];
+export type Note = { text: string; at: Place | ((w: number, h: number) => Place); label: Place };
 
 export type Reveal = {
   phase: Phase;
@@ -11,11 +13,9 @@ export type Reveal = {
   sweep: { current: number };
 };
 
-// Hors planche (tests, bande-annonce), une scène reste vivante, sans croquis ni balayage.
+// Hors planche (tests), une scène reste vivante, sans croquis ni balayage.
 const RevealContext = createContext<Reveal>({ phase: 'live', sweep: { current: 1 } });
 export const useReveal = () => useContext(RevealContext);
-
-const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * Cadre commun des planches : croquis à l'arrivée, puis un trait rouge balaie la scène et la rend vivante.
@@ -31,7 +31,7 @@ export function SceneStage({ label, veil = false, notes = [], children }: { labe
   useLayoutEffect(() => {
     const el = ref.current!;
     const set = (next: Phase, s: number) => { sweep.current = s; el.style.setProperty('--sweep', String(s)); setPhase(next); };
-    if (reducedMotion()) { set('live', 1); return; }
+    if (prefersReducedMotion()) { set('live', 1); return; }
     let raf = 0;
     let current: Phase = 'sketch';
     const off = () => { removeEventListener('scroll', on); removeEventListener('resize', on); };
@@ -65,10 +65,18 @@ export function SceneStage({ label, veil = false, notes = [], children }: { labe
 
 /** Le texte est posé du côté opposé au point visé ; la cote part à l'horizontale puis tombe à angle droit sur sa cible. */
 function Notes({ label, notes, shown }: { label: string; notes: Note[]; shown: boolean }) {
+  const list = useRef<HTMLOListElement>(null);
+  const [box, setBox] = useState({ w: 840, h: 900 });
+  useEffect(() => {
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([e]) => { const { width: w, height: h } = e.contentRect; if (w && h) setBox({ w, h }); });
+    ro.observe(list.current!);
+    return () => ro.disconnect();
+  }, []);
   return (
-    <ol className={`notes${shown ? ' is-shown' : ''}`} aria-label={`${label}, annoté`}>
+    <ol ref={list} className={`notes${shown ? ' is-shown' : ''}`} aria-label={`${label}, annoté`}>
       {notes.map((n, i) => {
-        const [tx, ty] = n.at, [lx, ly] = n.label;
+        const [tx, ty] = typeof n.at === 'function' ? n.at(box.w, box.h) : n.at, [lx, ly] = n.label;
         const right = lx >= tx;
         return (
           <li key={n.text} className="note" style={{ '--i': i } as CSSProperties}>

@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
+import { prefersReducedMotion } from '../lib/motion';
 import { drawnLength, penAt, pointAt, route, totalLength, type Pt, type Run } from './threadPath';
 
 /** Sous 768 px, le fil devient une simple marge à gauche, comme dans un cahier. */
@@ -28,7 +29,7 @@ export function RedThread() {
     const path = el.querySelector('path')!;
     const head = el.querySelector<SVGCircleElement>('.thread-head')!;
     const end = el.querySelector<SVGCircleElement>('.thread-end')!;
-    const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = prefersReducedMotion();
     let pts: Pt[] = [], total = 0, raf = 0;
 
     const draw = () => {

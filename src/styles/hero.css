@@ -1,0 +1,40 @@
+/* ---------- Hero ---------- */
+.hero {
+  position: relative; min-height: 100svh; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px;
+  align-content: center; padding: 100px var(--gutter); container-type: inline-size;
+}
+.hero-role, .hero-title { grid-column: 1 / -1; margin-left: var(--indent); }
+/* sous le nom, sur un trait fin : la phrase à gauche, le lien à droite ; le fil rouge part sous le lien */
+.hero-note {
+  grid-column: 1 / -1; position: relative; z-index: 7; margin: clamp(28px, 3.4vw, 56px) 0 0 var(--indent); padding-top: 18px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 14px 40px;
+  border-top: 1px solid rgb(var(--ink-rgb) / 0.2);
+}
+.hero-grid { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.hero-role {
+  margin-top: 0; margin-bottom: 28px; font: 500 13px / 1.5 var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); text-wrap: balance;
+  position: relative; z-index: 7;
+}
+.hero-title {
+  opacity: 0; transform: translateY(2vh); transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  margin-top: 0; margin-bottom: 0; font: 400 calc((100cqw - var(--indent)) / 3.2) / 0.82 var(--serif); letter-spacing: -0.03em; position: relative; z-index: 1;
+}
+.hero-tagline { margin: 0; font: 400 italic clamp(21px, 1.9vw, 40px) / 1.3 var(--serif); color: var(--ink); position: relative; z-index: 7; text-wrap: balance; }
+.hero-links { display: flex; flex-wrap: wrap; gap: 0 32px; margin: 0; }
+.hero-down { display: inline-flex; align-items: center; font-size: 15px; position: relative; z-index: 7; }
+/* le nom de famille, en italique, termine la ligne sous le prénom */
+.hero-surname { display: block; margin-top: 0.1em; font-size: 0.4em; line-height: 0.9; font-style: italic; letter-spacing: -0.02em; text-align: right; }
+
+.hero.is-revealed .hero-title { opacity: 1; transform: none; animation: none; }
+/* si le script ne se charge jamais, le titre apparaît quand même (l'entrée se retire au même moment) */
+.hero-title { animation: title-timeout 0.6s 5s forwards; }
+@keyframes title-timeout { to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hero-title { transition: none; } }
+@media (max-width: 767px) {
+  .hero { padding: 72px var(--gutter) 64px; }
+  .hero-note { margin-top: 28px; }
+  .hero-role { font-size: 11px; letter-spacing: 0.1em; margin-bottom: 20px; }
+}
+
+/* Lisibilité du texte posé sur les traits de la grille */
+.hero-title, .hero-tagline, .hero-down, .hero-role { text-shadow: 0 0 28px rgb(var(--bg-rgb) / 0.95), 0 0 8px rgb(var(--bg-rgb) / 0.9); }

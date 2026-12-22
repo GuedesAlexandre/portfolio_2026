@@ -1,0 +1,9 @@
+/* ---------- Contact ---------- */
+.contact { position: relative; z-index: 7; padding: 18vh var(--gutter) 22vh calc(var(--gutter) + var(--indent)); display: grid; justify-items: start; }
+.contact-plate { margin: 0 0 14px; }
+.contact-title { margin: 0; font: 400 italic clamp(56px, 8vw, 128px) / 0.95 var(--serif); letter-spacing: -0.02em; }
+.contact-address { position: relative; display: inline-grid; margin: 32px 0 34px; }
+.contact-email { display: inline-flex; align-items: center; min-height: 44px; font: 400 clamp(20px, 2vw, 28px) var(--serif); color: var(--accent); text-decoration: none; }
+.contact-email:hover { color: var(--ink); }
+.contact-links { list-style: none; display: flex; flex-wrap: wrap; gap: 0 32px; padding: 0; margin: 0; }
+.contact-links a { display: inline-flex; align-items: center; gap: 6px; }

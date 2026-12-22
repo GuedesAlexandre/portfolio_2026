@@ -1,7 +1,7 @@
+import { rnd } from '../lib/random';
+
 /** Le trait de l'entrée : il part du bord gauche et suit les lignes de la grille, à angles droits, jusqu'au nom. */
 export type Pt = [number, number];
-
-const rnd = (i: number) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
 /**
  * Route à angles droits de largeur × hauteur, sur une grille de pas `cell`, qui finit exactement sur `end`

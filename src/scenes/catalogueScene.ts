@@ -1,7 +1,8 @@
-import { CHOSEN, COLS, LOOP, ROWS, litAt, rnd, spotlightAt } from './catalogue';
+import { rnd } from '../lib/random';
+import { CHOSEN, COLS, LOOP, ROWS, litAt, spotlightAt } from './catalogue';
 
 export type CataloguePalette = { bg: string; ink: string; tones: string[]; accents: string[]; credits: string };
-/** Palette du site (papier clair). La bande-annonce passe la sienne, sombre. */
+/** Palette du site (papier clair). */
 export const CATALOGUE_LIGHT: CataloguePalette = {
   bg: '#f3efe7', ink: '#161513',
   tones: ['#e2d9cb', '#d8c4ad', '#c3cfd4', '#dcc7b4', '#c9d0bb', '#d9c0c6', '#d6d2ca', '#e0cba6'],

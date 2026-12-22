@@ -1,4 +1,5 @@
 import { decodeCommunes, drawGenetic, type GeneticData } from './geneticScene';
+import { traceCtx } from '../test/traceCtx';
 
 function fakeCtx() {
   const calls: string[] = [];
@@ -42,21 +43,10 @@ it('a beaucoup plus d’hôpitaux au hasard au début qu’à la fin', () => {
   expect(arcs(start.calls)).toBeGreaterThan(arcs(end.calls));
 });
 
-function traceCtx() {
-  const log: string[] = [];
-  const r = (a: unknown) => (typeof a === 'number' ? Math.round(a * 100) / 100 : typeof a === 'string' ? a : typeof a);
-  const ctx = new Proxy({} as Record<string, unknown>, {
-    get(_t, key: string) { return (...args: unknown[]) => { log.push(`${key}(${args.map(r).join(',')})`); }; },
-    set(_t, key: string, v) { log.push(`${key}=${r(v)}`); return true; },
-  });
-  return { ctx: ctx as unknown as CanvasRenderingContext2D, log };
-}
-
-it('la replay garde exactement le même rendu (non-régression bande-annonce)', () => {
+it('garde le même rendu', () => {
   for (const t of [0.2, 3, 8, 11.5, 13.8]) {
-    const { ctx, log } = traceCtx();
+    const { ctx, digest } = traceCtx();
     drawGenetic(ctx, t, 1000, 700, data);
-    expect(log.join('\n')).toMatchSnapshot(`t=${t}`);
+    expect(digest()).toMatchSnapshot(`t=${t}`);
   }
 });
-
