@@ -21,7 +21,7 @@ function mark(text: ReactNode[], part: string, cls: string): ReactNode[] {
 export const Manifesto = forwardRef<HTMLElement>(function Manifesto(_, ref) {
   const [text, seen] = useInView<HTMLParagraphElement>(0.6);
   return (
-    <section id="manifeste" className="manifesto" ref={ref}>
+    <section id="manifeste" className="manifesto" ref={ref} aria-label="manifeste">
       <span className="thread-anchor thread-margin" data-thread="" aria-hidden="true" />
       <p ref={text} className={`manifesto-text${seen ? ' is-drawn' : ''}`}>
         {mark(mark([MANIFESTO], KEEP, 'manifesto-keep'), STRIKE, 'manifesto-strike')}

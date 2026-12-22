@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
+import { isPaused, onPauseChange, prefersReducedMotion } from '../lib/motion';
 import { advanceTrail, GRID, headOf, spawnWalker, startTrail, trailBack, type Bounds, type Trail } from './gridField';
 
-const ACCENT = '207, 42, 37';
+const ACCENT = '193, 36, 32';
 const COUNT = 4;
 const CELL_S = 0.55; // secondes pour parcourir une case
 const TAIL = 5.5 * GRID; // longueur de la traîne, en pixels
@@ -14,7 +15,7 @@ type Life = { trail: Trail; age: number; life: number };
 /**
  * La grille du papier, vivante : quelques traits rouges se baladent seuls le long de ses lignes, à angles droits,
  * avec une traîne qui s'efface ; chacun s'éteint en douceur et renaît ailleurs. Calée sur la grille CSS du body
- * (pas de 72px, origine en haut de page). Tourne seulement tant que l'intro est à l'écran ; rien en mouvement réduit.
+ * (pas de 72px, origine en haut de page). Tourne seulement tant que l'intro est à l'écran ; figée en pause, rien en mouvement réduit.
  */
 export function HeroGrid() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -22,7 +23,7 @@ export function HeroGrid() {
     const canvas = ref.current;
     const host = canvas?.parentElement;
     const ctx = canvas?.getContext('2d');
-    if (!canvas || !host || !ctx || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!canvas || !host || !ctx || prefersReducedMotion()) return;
     let raf = 0, last = 0, visible = true;
     let ox = 0, oy = 0, w = 0, h = 0; // position de l'intro dans la page, et sa taille
     let x0 = 0, y0 = 0; // première intersection du papier dans l'intro
@@ -78,16 +79,15 @@ export function HeroGrid() {
         ctx.beginPath(); ctx.arc(head[0], head[1], 2.2, 0, Math.PI * 2); ctx.fill();
         return { trail, age, life: l.life };
       });
-      raf = visible ? requestAnimationFrame(frame) : 0;
+      raf = visible && !isPaused() ? requestAnimationFrame(frame) : 0;
     };
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      if (visible && !raf) { last = 0; raf = requestAnimationFrame(frame); }
-    });
+    const wake = () => { if (visible && !raf && !isPaused()) { last = 0; raf = requestAnimationFrame(frame); } };
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; wake(); });
+    const offPause = onPauseChange(wake);
     resize();
     io.observe(host);
     addEventListener('resize', resize);
-    return () => { cancelAnimationFrame(raf); io.disconnect(); removeEventListener('resize', resize); };
+    return () => { cancelAnimationFrame(raf); io.disconnect(); offPause(); removeEventListener('resize', resize); };
   }, []);
   return <canvas ref={ref} className="hero-grid" aria-hidden="true" />;
 }

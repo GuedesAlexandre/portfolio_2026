@@ -7,7 +7,15 @@ import { Manifesto } from './sections/Manifesto';
 import { Projects } from './sections/Projects';
 import { RedThread } from './thread/RedThread';
 import { Menu } from './ui/Menu';
-import './styles/v3.css';
+import { MotionToggle } from './ui/MotionToggle';
+import './styles/base.css';
+import './styles/hero.css';
+import './styles/manifesto.css';
+import './styles/projects.css';
+import './styles/journey.css';
+import './styles/contact.css';
+import './styles/loader.css';
+import './styles/azathro.css';
 
 /** Les sections sont rendues après que le navigateur a tenté d'aller au #fragment : on le refait. */
 function scrollToHash() {
@@ -27,13 +35,15 @@ export default function App() {
   const ready = useMemo(() => (typeof document === 'undefined' ? undefined : document.fonts?.ready) ?? Promise.resolve(), []);
   return (
     <div className="site">
+      <a href="#main" className="skip-link">aller au contenu</a>
       {/* Le loader se retire seul après son fondu ; `loading` ne sert qu'à révéler le titre. */}
       <Loader whenReady={ready} onDone={endLoading} />
       <header className="nav">
-        <a href="#intro" className="logo" aria-label="accueil">a.</a>
+        <a href="#intro" className="logo" aria-label="a. — accueil">a.</a>
+        <MotionToggle />
       </header>
       <Menu />
-      <main>
+      <main id="main" tabIndex={-1}>
         <Hero revealed={!loading} />
         <Manifesto ref={manifesto} />
         <Projects ref={projects} />

@@ -3,9 +3,6 @@ import { hydrateRoot } from 'react-dom/client';
 import App from '../App';
 import { renderApp } from './prerender';
 
-// Comme en vrai : au build (Node) il n'y a pas de document ; le navigateur, lui, anime.
-vi.mock('../story/capabilities', () => ({ hasWebGL: () => typeof document !== 'undefined', prefersReducedMotion: () => false, isCompact: () => false }));
-
 /** Rendu « comme au build » : sans document ni window. */
 function buildHtml() {
   vi.stubGlobal('document', undefined);

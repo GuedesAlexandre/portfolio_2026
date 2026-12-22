@@ -1,0 +1,13 @@
+/* ---------- Manifeste ---------- */
+.manifesto { position: relative; padding: 22vh var(--gutter) 22vh calc(var(--gutter) + var(--indent)); }
+.manifesto-text { margin: 0; max-width: 24ch; font: 400 clamp(36px, 4.6vw, 76px) / 1.08 var(--serif); letter-spacing: -0.01em; position: relative; z-index: 7; text-wrap: balance; }
+/* le trait rouge souligne ce qui compte, puis barre ce qu'on refuse (une seule fois, à l'arrivée) ; suit le texte même coupé en deux lignes */
+.manifesto-keep, .manifesto-strike {
+  background: linear-gradient(var(--accent), var(--accent)) no-repeat; background-size: 0% max(2px, 0.06em);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-size 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.manifesto-keep { background-position: left 92%; }
+.manifesto-strike { background-position: left 58%; transition: background-size 0.7s cubic-bezier(0.65, 0, 0.35, 1) 0.55s, color 0.4s 0.9s; }
+.manifesto-text.is-drawn .manifesto-keep, .manifesto-text.is-drawn .manifesto-strike { background-size: 100% max(2px, 0.06em); }
+.manifesto-text.is-drawn .manifesto-strike { color: var(--dim); }
+@media (prefers-reduced-motion: reduce) { .manifesto-keep, .manifesto-strike { transition: none; } }

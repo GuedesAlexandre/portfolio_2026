@@ -1,0 +1,57 @@
+/* ---------- Le fil rouge : une seule ligne de l'intro au contact, sous le texte ---------- */
+.site { position: relative; overflow-x: clip; }
+.red-thread { position: absolute; top: 0; left: 0; z-index: 0; overflow: visible; pointer-events: none; }
+.red-thread path { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: miter; }
+.red-thread circle { fill: var(--accent); opacity: 0; transition: opacity 0.3s; }
+.red-thread .thread-end { transition: opacity 0.3s, r 0.35s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.red-thread circle.is-shown { opacity: 1; }
+/* Ancres : chaque section dit par où le fil passe (bord gauche de l'ancre, de son haut à son bas). */
+.thread-anchor { position: absolute; width: 0; height: 1px; pointer-events: none; list-style: none; }
+.thread-start { left: auto; right: 0; top: calc(100% + 18px); }
+.thread-margin { left: var(--gutter); top: 0; }
+.thread-seam { left: 0; top: 0; bottom: 0; height: auto; }
+.project.is-flipped .thread-seam { left: 100%; }
+.thread-rail { left: calc(38% + 28px); top: -7vh; }
+.thread-between { left: 50%; top: -5vh; }
+.thread-underline { left: calc(-1 * var(--indent)); right: 0; width: auto; top: auto; bottom: -10px; height: 0; }
+
+/* ---------- Navigation ---------- */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center;
+  padding: 20px var(--gutter); color: var(--bg); mix-blend-mode: difference; pointer-events: none;
+}
+.logo { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; font: 400 italic 30px / 1 var(--serif); text-decoration: none; pointer-events: auto; }
+.motion-toggle {
+  display: grid; place-items: center; width: 44px; height: 44px; margin-right: 60px; padding: 0; border: 0;
+  background: none; color: inherit; cursor: pointer; pointer-events: auto;
+}
+@media (prefers-reduced-motion: reduce) { .motion-toggle { display: none; } }
+/* Sur petit écran, le contenu défile sous l'en-tête : une bande de papier garde le logo et le menu lisibles. */
+@media (max-width: 900px), (orientation: portrait) {
+  .nav { color: var(--ink); mix-blend-mode: normal; background: linear-gradient(var(--bg) 72%, transparent); }
+}
+.skip-link {
+  position: fixed; left: var(--gutter); top: 12px; z-index: 30; padding: 12px 16px; background: var(--ink); color: var(--bg);
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+main:focus, section:focus, article:focus, footer:focus { outline: none; }
+
+/* Le contenu passe au-dessus du fil. */
+main, .contact { position: relative; z-index: 1; }
+
+/* ---------- Étiquettes rouges ---------- */
+.tag { margin: 0; font: 500 13px / 1.4 var(--sans); letter-spacing: 0.04em; color: var(--accent); }
+
+/* ---------- Liens texte : encre, soulignés de rouge ---------- */
+.hero-down, .more, .contact-links a {
+  min-height: 44px;
+  color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1.5px; text-underline-offset: 6px;
+  transition: text-underline-offset 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s;
+}
+.hero-down:hover, .more:hover, .contact-links a:hover { color: var(--accent); text-underline-offset: 9px; }
+@media (max-width: 767px) {
+  /* Le fil devient une marge à 10 px ; le texte part de la gouttière. */
+  :root { --indent: 0px; }
+}
+@media (prefers-reduced-motion: reduce) { .red-thread circle { transition: none; } }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type MouseEvent } from 'react';
-import { CONTACT } from '../story/about';
+import { CONTACT, CV } from '../story/about';
 import { PROJECTS } from '../story/projects';
 import '../styles/menu.css';
 
@@ -96,37 +96,40 @@ export function Menu() {
             fermer <span aria-hidden="true">×</span>
           </button>
         </div>
-        <ol className="menu-list">
-          {ITEMS.map((it, i) => {
-            const isHere = it.href === `#${here}` || (it.href === '#projets' && inProjects);
-            return (
-              <li key={it.href} className="menu-item" style={{ '--i': i } as CSSProperties}>
-                <a href={it.href} onClick={go} aria-current={isHere ? 'location' : undefined}>
-                  <span className="menu-num" aria-hidden="true">{two(i + 1)}</span>
-                  {isHere && <span className="menu-here" aria-hidden="true" />}
-                  <span className="menu-label">{it.label}</span>
-                  <span className="menu-leader" aria-hidden="true" />
-                  <span className="menu-meta">{it.meta}</span>
-                </a>
-                {it.href === '#projets' && (
-                  <ul className="menu-sub">
-                    {PROJECTS.map((p) => (
-                      <li key={p.id}>
-                        <a href={`#${p.id}`} onClick={go} aria-current={p.id === here ? 'location' : undefined}>
-                          {p.title}
-                          {p.note && <span className="menu-sub-note" aria-hidden="true">{p.note}</span>}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            );
-          })}
-        </ol>
+        <nav className="menu-nav" aria-label="sommaire">
+          <ol className="menu-list">
+            {ITEMS.map((it, i) => {
+              const isHere = it.href === `#${here}` || (it.href === '#projets' && inProjects);
+              return (
+                <li key={it.href} className="menu-item" style={{ '--i': i } as CSSProperties}>
+                  <a href={it.href} onClick={go} aria-current={isHere ? 'location' : undefined}>
+                    <span className="menu-num" aria-hidden="true">{two(i + 1)}</span>
+                    {isHere && <span className="menu-here" aria-hidden="true" />}
+                    <span className="menu-label">{it.label}</span>
+                    <span className="menu-leader" aria-hidden="true" />
+                    <span className="menu-meta">{it.meta}</span>
+                  </a>
+                  {it.href === '#projets' && (
+                    <ul className="menu-sub">
+                      {PROJECTS.map((p) => (
+                        <li key={p.id}>
+                          <a href={`#${p.id}`} onClick={go} aria-current={p.id === here ? 'location' : undefined}>
+                            {p.title}
+                            {p.note && <span className="menu-sub-note" aria-hidden="true">{p.note}</span>}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
         <p className="menu-foot">
           <a className="menu-email" href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
           {CONTACT.links.map((l) => <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>)}
+          <a href={CV} target="_blank" rel="noopener">CV</a>
           <span className="menu-rev">{formatRevision(SITE_REVISION, SITE_REVISED_AT)}</span>
         </p>
       </div>

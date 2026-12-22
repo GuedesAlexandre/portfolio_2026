@@ -40,9 +40,3 @@ it('version courte quand le mouvement est réduit : pas de route tracée', () =>
   expect(container.querySelector('.route')).toBeNull();
   expect(container.querySelectorAll('.name-glyph')).toHaveLength(NAME_OUTLINE.glyphs.length);
 });
-
-it('ne garde plus la signature manuscrite', () => {
-  const { container } = render(<Loader whenReady={new Promise(() => {})} onDone={() => {}} />);
-  expect(container.querySelector('.signature')).toBeNull();
-  expect(container.textContent).not.toMatch(/un truc complexe/);
-});

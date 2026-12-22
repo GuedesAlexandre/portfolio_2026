@@ -28,7 +28,7 @@ const STACK = {
 };
 const QUOTE = 'Don’t you dare go Hollow';
 // ---------- Charte (src/styles/tokens.css) ----------
-const C = { bg: '#f3efe7', ink: '#161513', dim: '#716b62', accent: '#cf2a25', unlit: '#d8d2c7', grid: 'rgba(22,21,19,0.06)', edge: 'rgba(22,21,19,0.10)' };
+const C = { bg: '#f3efe7', ink: '#161513', dim: '#686259', accent: '#c12420', unlit: '#d8d2c7', grid: 'rgba(22,21,19,0.06)', edge: 'rgba(22,21,19,0.10)' };
 const load = (f) => {
   const b = readFileSync(`node_modules/@fontsource/${f}.woff`);
   // oxlint-disable-next-line import/no-named-as-default-member

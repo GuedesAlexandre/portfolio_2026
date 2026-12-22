@@ -1,0 +1,90 @@
+/* ---------- Titres de section ---------- */
+.section-title {
+  margin: 0; padding: 0 var(--gutter) 0 calc(var(--gutter) + var(--indent)); display: flex; align-items: baseline; gap: 18px;
+  font: 400 italic clamp(40px, 4.4vw, 68px) / 1 var(--serif); letter-spacing: -0.01em; color: var(--ink);
+}
+/* le numéro de planche, comme sur un jeu de plans */
+.plate-num { font: 400 12px / 1 var(--mono); font-style: normal; letter-spacing: 0.08em; color: var(--accent); }
+.projects { padding-top: 16vh; scroll-margin-top: 0; }
+.projects > .section-title { margin-bottom: 8vh; }
+
+/* ---------- Projets : une planche par projet, scène dominante, texte en colonne alternée ---------- */
+.project {
+  --side: minmax(340px, 5fr); --scene: 7fr;
+  position: relative; min-height: max(100vh, 680px); display: grid; grid-template-columns: var(--side) var(--scene);
+  grid-template-areas: 'text scene';
+}
+.project.is-flipped { grid-template-columns: var(--scene) var(--side); grid-template-areas: 'scene text'; }
+.project-painting { grid-area: scene; position: relative; min-height: 100%; }
+/* la scène se fond dans le papier sur ses bords (pas les annotations, posées par-dessus) */
+.project-painting > .stage {
+  overflow: hidden; background: var(--bg);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent), linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent), linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  mask-composite: intersect;
+}
+.scene-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* ---------- Du croquis à l'objet ---------- */
+.stage { --sweep: 0; position: absolute; inset: 0; }
+.stage-sweep {
+  position: absolute; top: 0; bottom: 0; left: calc(var(--sweep) * 100%); width: 2px; margin-left: -1px;
+  background: var(--accent); opacity: 0; pointer-events: none; z-index: 3; transition: opacity 0.3s;
+}
+.stage.is-object .stage-sweep { opacity: 1; }
+.stage-veil {
+  position: absolute; top: 0; bottom: 0; right: 0; left: calc(var(--sweep) * 100%); z-index: 2; pointer-events: none;
+  -webkit-backdrop-filter: grayscale(1) contrast(1.5) brightness(1.2) sepia(0.15); backdrop-filter: grayscale(1) contrast(1.5) brightness(1.2) sepia(0.15);
+}
+
+/* ---------- Cotes : une fois la scène vivante, quelques annotations désignent ce qui est construit ---------- */
+.notes { position: absolute; inset: 0; z-index: 4; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+.note-leader { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.note-leader polyline { fill: none; stroke: var(--accent); stroke-width: 1; opacity: 0; transition: opacity 0.5s calc(0.3s + var(--i) * 0.4s); }
+.note-dot {
+  position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: var(--accent);
+  box-shadow: 0 0 0 3px rgb(var(--bg-rgb) / 0.9); transform: scale(0); transition: transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) calc(0.95s + var(--i) * 0.4s);
+}
+.note-text {
+  position: absolute; max-width: 26ch; padding: 5px 9px; transform: translate(0, -50%); opacity: 0;
+  background: rgb(var(--bg-rgb) / 0.95); border-left: 2px solid var(--accent);
+  font: 400 13px / 1.45 var(--mono); color: var(--ink); transition: opacity 0.4s calc(0.15s + var(--i) * 0.4s);
+}
+.note-text.is-left { transform: translate(-100%, -50%); border-left: 0; border-right: 2px solid var(--accent); text-align: right; }
+.notes.is-shown polyline { opacity: 1; }
+.notes.is-shown .note-dot { transform: none; }
+.notes.is-shown .note-text { opacity: 1; }
+
+.project-text {
+  grid-area: text; position: relative; z-index: 7; align-self: center; display: grid; justify-items: start; text-align: left;
+  padding: 12vh clamp(24px, 3vw, 48px) 12vh var(--gutter);
+}
+.project.is-flipped .project-text { padding: 12vh var(--gutter) 12vh clamp(24px, 3vw, 48px); }
+.project-context { margin: 0 0 10px; font-size: 14px; color: var(--dim); letter-spacing: 0.02em; }
+.project-index { margin-right: 14px; font: 400 italic 17px var(--serif); color: var(--ink); }
+.project-title { margin: 0 0 14px; font: 400 clamp(60px, 6.6vw, 116px) / 0.9 var(--serif); letter-spacing: -0.02em; }
+.project-tag { margin: 0 0 20px; }
+.project-role { margin: 0 0 12px; font-size: 15px; color: var(--ink); }
+.project-role span { margin-right: 8px; font: 400 italic 17px var(--serif); color: var(--dim); }
+.project-summary { margin: 0 0 20px; color: var(--ink); max-width: 46ch; }
+.project-stack { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 0; margin: 0 0 22px; font-size: 14px; color: var(--dim); }
+.project-stack li + li::before { content: '·'; margin-right: 14px; }
+.more { display: inline-flex; align-items: center; background: none; border: 0; padding: 6px 0; font: 500 15px var(--sans); cursor: pointer; }
+.project-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; }
+.project-repo { gap: 6px; }
+.project-details { margin: 16px 0 0; padding-left: 18px; color: var(--ink); max-width: 46ch; font-size: 15px; }
+.project-details li { margin-bottom: 8px; }
+.project-details li::marker { color: var(--dim); }
+
+/* En portrait : la scène au-dessus, le texte en dessous, jamais l'un sur l'autre. */
+@media (max-width: 900px), (orientation: portrait) {
+  .notes { display: none; }
+  .project, .project.is-flipped { min-height: 0; grid-template-columns: 1fr; grid-template-areas: 'scene' 'text'; }
+  .project-painting { height: min(62vh, 560px); min-height: 320px; }
+  .project-text, .project.is-flipped .project-text { padding: 4vh var(--gutter) 12vh; }
+}
+@media (max-width: 767px) { .project-painting { height: 56vh; } }
+@media (prefers-reduced-motion: reduce) { .note-leader polyline, .note-dot, .note-text { transition: none; } }
+/* sous la bande de l’en-tête */
+@media (max-width: 900px), (orientation: portrait) { .project { scroll-margin-top: 56px; } }

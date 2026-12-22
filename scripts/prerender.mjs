@@ -1,7 +1,7 @@
 // Après `vite build` : écrit le HTML de la page dans dist/index.html (lisible sans JavaScript par les
 // moteurs et les aperçus de partage), ajoute les balises qui dépendent du domaine, robots.txt et sitemap.xml.
 // Le domaine vient de SITE_URL (ou des variables de Netlify / Vercel), voir src/seo/seo.ts.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createServer, loadEnv } from 'vite';
 
 const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
@@ -14,7 +14,13 @@ try {
   for (const marker of ['<!--seo-head-->', '<!--app-html-->']) {
     if (!html.includes(marker)) throw new Error(`${marker} introuvable dans ${file}`);
   }
-  writeFileSync(file, html.replace('<!--seo-head-->', () => headTags(site)).replace('<!--app-html-->', () => renderApp()));
+  // Les polices du premier écran, demandées avant le CSS : le texte ne saute pas quand elles arrivent.
+  const fonts = ['instrument-serif-latin-400-normal', 'instrument-serif-latin-400-italic', 'hanken-grotesk-latin-400-normal', 'hanken-grotesk-latin-500-normal'].map((name) => {
+    const found = readdirSync('dist/assets').find((a) => a.startsWith(`${name}-`) && a.endsWith('.woff2'));
+    if (!found) throw new Error(`police ${name} introuvable dans dist/assets`);
+    return `<link rel="preload" href="/assets/${found}" as="font" type="font/woff2" crossorigin />`;
+  });
+  writeFileSync(file, html.replace('<!--seo-head-->', () => [...fonts, headTags(site)].join('\n    ')).replace('<!--app-html-->', () => renderApp()));
 
   writeFileSync('dist/robots.txt', robotsTxt(site));
   if (site) {

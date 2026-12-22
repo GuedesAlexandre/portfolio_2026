@@ -1,3 +1,4 @@
+import { nginxEdge } from '../scenes/kelpScene';
 import type { Note } from '../scenes/SceneStage';
 
 export type ProjectId = 'kelp' | 'movierecom' | 'azathro' | 'deserts';
@@ -22,7 +23,7 @@ export const PROJECTS: Project[] = [
   {
     id: 'kelp',
     title: 'Kelp',
-    context: 'Projet perso · en cours',
+    context: 'Projet perso · en cours de développement',
     role: 'seul sur le projet, de la conception au code',
     summary: 'Monter du Kubernetes sans jamais toucher à kubectl ni au YAML. On crée des conteneurs dans une interface visuelle, on les relie en tirant des câbles, et Kelp monte en coulisses le cluster, les namespaces et les déploiements.',
     details: [
@@ -34,8 +35,8 @@ export const PROJECTS: Project[] = [
     stack: ['Spring Boot', 'Fabric8', 'docker-java', 'WebSocket', 'DDD'],
     note: 'zéro ligne de YAML',
     notes: [
-      { text: 'une alvéole = un conteneur : on choisit son image et sa configuration', at: [19, 30], label: [40, 30] },
-      { text: 'Docker ou Podman et Kubernetes pilotés pour de vrai, mis à jour en direct via WebSocket', at: [62, 79], label: [70, 70] },
+      { text: 'une alvéole = un conteneur : on choisit son image et sa configuration', at: nginxEdge, label: [40, 30] },
+      { text: 'Docker ou Podman et Kubernetes pilotés pour de vrai, mis à jour en direct via WebSocket', at: [68, 80], label: [61, 64] },
     ],
   },
   {
@@ -79,18 +80,19 @@ export const PROJECTS: Project[] = [
     title: 'Déserts médicaux',
     context: 'ESIEE Paris · projet pluridisciplinaire · en équipe',
     role: 'chef de projet et développeur',
-    summary: 'Où construire les hôpitaux de France ? Un algorithme génétique en C choisit, parmi les 34 437 communes de métropole, où placer des hôpitaux pour que chacun en ait un à moins de 10 km, au moindre coût.',
+    summary: 'Où construire les hôpitaux de France ? Un algorithme génétique en C choisit, parmi les 34 437 communes de métropole, où placer des hôpitaux pour que le plus de monde possible en ait un à moins de 10 km, au moindre coût.',
     details: [
       'Fitness : population couverte, moins 5 000 points par hôpital construit, plus un bonus pour les CHRU des grandes villes.',
       'Génome de taille variable (malloc / realloc) : l’algorithme ferme de lui-même les hôpitaux qui ne servent à rien.',
       'Sélection par tournoi, 800 individus, jusqu’à 1 000 générations, mutation de 0,30 à 0,05, immigrants et redémarrages.',
-      'Meilleure solution trouvée : 1 299 hôpitaux dont 2 CHRU, exportée en CSV puis rendue en carte et en PDF.',
+      'Meilleure solution trouvée : 1 299 hôpitaux dont 2 CHRU, qui mettent 91 % des habitants (et 70 % des communes) à moins de 10 km. Corse non comprise.',
+      'Résultat exporté en CSV puis rendue en carte et en PDF.',
     ],
     stack: ['C', 'MLV', 'Python', 'GeoJSON'],
     note: '1 299 hôpitaux placés',
     notes: [
-      { text: '34 437 communes : chacune à moins de 10 km d’un hôpital', at: [42, 30], label: [58, 10] },
-      { text: 'sélection par tournoi, 800 individus, jusqu’à 1 000 générations', at: [30, 85], label: [48, 92] },
+      { text: '91 % des habitants à moins de 10 km d’un hôpital', at: [42, 30], label: [58, 10] },
+      { text: 'sélection par tournoi, 800 individus, jusqu’à 1 000 générations', at: [30, 88.5], label: [48, 94] },
     ],
     repo: 'https://github.com/GuedesAlexandre/Projet_Multidisciplinaire_S2',
   },

@@ -9,7 +9,7 @@ export const IDENTITY = {
 };
 export const FULL_NAME = `${IDENTITY.givenName} ${IDENTITY.familyName}`;
 
-export const ROLE ='Ingénieur logiciel en alternance · BPCE SI & ESIEE Paris';
+export const ROLE = 'Ingénieur logiciel en alternance · BPCE SI & ESIEE Paris';
 /** Accroche de l'intro. */
 export const TAGLINE = 'Apprenti ingénieur logiciel.';
 /** Description de partage et de référencement : plus complète que l'accroche. */
@@ -33,6 +33,8 @@ export const INVENTORY = [
   ['En ce moment', 'Kelp'],
   ['Hors écran', 'muscu, jeux vidéo, mangas, cinéma, Lovecraft'],
 ];
+/** Le PDF est généré depuis cv/cv.html et servi depuis public/. */
+export const CV = '/cv-alexandre-guedes.pdf';
 export const CONTACT = {
   email: 'alexandreguedes77600@gmail.com',
   links: [

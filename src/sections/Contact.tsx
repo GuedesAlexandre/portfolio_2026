@@ -1,7 +1,7 @@
-import { CONTACT } from '../story/about';
+import { CONTACT, CV } from '../story/about';
 import { ArrowIcon } from '../ui/ArrowIcon';
 
-const external = (href: string) => /^https?:/.test(href);
+const external = (href: string) => /^https?:|\.pdf$/.test(href);
 
 /** Le contact : le fil rouge arrive par la marge, souligne l'adresse et s'arrête sur un point final. */
 export function Contact() {
@@ -15,7 +15,7 @@ export function Contact() {
         <span className="thread-anchor thread-underline" data-thread="underline" aria-hidden="true" />
       </span>
       <ul className="contact-links">
-        {CONTACT.links.map((l) => (
+        {[...CONTACT.links, { label: 'CV (PDF)', href: CV }].map((l) => (
           <li key={l.label}>
             <a href={l.href} {...(external(l.href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{l.label} <ArrowIcon /></a>
           </li>

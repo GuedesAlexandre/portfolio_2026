@@ -24,8 +24,8 @@
     <meta name="twitter:description" content="Apprenti ingénieur logiciel. Je construis des outils qui rendent la technique agréable à prendre en main." />
     <!-- Au build, scripts/prerender.mjs remplace ce marqueur : canonical, og:url, og:image absolus, JSON-LD. -->
     <!--seo-head-->
-    <!-- Sans JavaScript, le loader ne partirait jamais : on montre directement la page. -->
-    <noscript><style>.loader { display: none; } .hero .hero-title { opacity: 1; transform: none; }</style></noscript>
+    <!-- Sans JavaScript, le loader ne partirait jamais : on montre directement la page, détails des projets compris. -->
+    <noscript><style>.site .loader, .site .burger, .site .motion-toggle, .project button.more { display: none; } .hero .hero-title { opacity: 1; transform: none; } .project .project-details { display: block; }</style></noscript>
   </head>
   <body>
     <div id="root"><!--app-html--></div>
